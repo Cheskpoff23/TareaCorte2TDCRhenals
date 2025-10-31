@@ -1,0 +1,625 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PREÁMBULO Y CONFIGURACIÓN DEL DOCUMENTO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt, letterpaper]{article}
+
+% Paquetes básicos
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{longtable}
+\usepackage{booktabs} % Para tablas más profesionales
+\usepackage{geometry} % Para márgenes
+\usepackage[hidelinks]{hyperref} % Para links sin bordes
+\usepackage{float} % Para mejor control de flotantes (figuras, tablas)
+\usepackage{siunitx} % Para unidades del SI
+\usepackage{pgfplots} % Para crear gráficas profesionales
+\pgfplotsset{compat=1.17}
+\usepackage{listings} % Para mostrar código
+\usepackage{xcolor}   % Para colores en el código
+\usepackage{setspace} % Para interlineado
+\usepackage{indentfirst} % Para sangría en primer párrafo
+\usepackage{apacite} % Para referencias estilo APA
+\usepackage{caption} % Para configurar títulos de figuras y tablas
+
+% Configuración de la página según APA 7
+\geometry{
+ letterpaper,
+ left=2.54cm,
+ right=2.54cm,
+ top=2.54cm,
+ bottom=2.54cm
+}
+
+% Configuración APA 7
+\doublespacing % Interlineado doble
+\setlength{\parindent}{1.27cm} % Sangría de 1.27 cm (0.5 pulgadas)
+
+% Configuración de títulos de figuras y tablas (APA 7)
+\captionsetup[figure]{labelfont=it, textfont=it, justification=justified, singlelinecheck=false}
+\captionsetup[table]{labelfont=bf, textfont=normal, justification=justified, singlelinecheck=false}
+
+% Configuración para el código EES
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{eesstyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{blue},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\footnotesize\ttfamily,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=eesstyle}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% INICIO DEL DOCUMENTO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+% Portada APA 7
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Large\bfseries Análisis Térmico de un Sistema de Distribución de Vapor con Geometrías Complejas\par}
+    
+    \vspace{1.5cm}
+    
+    {\large Tarea 1 - Corte 2: Transferencia de Calor\par}
+    
+    \vspace{2cm}
+    
+    {\large Danilo Ruiz\par}
+    
+    \vfill
+    
+    {\large
+    Transferencia de Calor\\
+    Programa de Ingeniería Mecánica\\
+    Universidad de Córdoba\\
+    \vspace{0.5cm}
+    Profesor: Jesús David Rhenals\\
+    \vspace{1cm}
+    31 de octubre de 2025\par}
+    
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RESUMEN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{center}
+\section*{Resumen}
+\end{center}
+\addcontentsline{toc}{section}{Resumen}
+
+\noindent Este informe presenta un análisis térmico completo de un sistema de distribución de vapor industrial, compuesto por tres secciones con diferentes configuraciones. Utilizando el método de resistencias térmicas en serie y los factores de forma de Çengel, se cuantificaron las pérdidas de calor y las temperaturas superficiales para cada sección. Los resultados indican que la pérdida de calor total del sistema es de \SI{25909}{W}. La sección horizontal expuesta (Sección 2) es la que presenta la mayor pérdida de calor total y específica, con \SI{12685}{W} y \SI{1057}{W/m} respectivamente, representando el 49.0\% de la pérdida total. Se realizó un análisis paramétrico para evaluar el efecto de la profundidad, la longitud y la velocidad del viento. Adicionalmente, se determinó un espesor óptimo de aislamiento de lana de roca de 11 mm para la sección expuesta, capaz de reducir sus pérdidas en un 86.2\%. Finalmente, se diagnostican las posibles causas de una anomalía térmica y se justifica la priorización de mejoras en la Sección 2.
+
+\vspace{0.5cm}
+\noindent\textit{Palabras clave:} Transferencia de calor, factores de forma, resistencias térmicas, aislamiento, tuberías enterradas, análisis paramétrico.
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% INTRODUCCIÓN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introducción}
+
+\indent El objetivo de este estudio es realizar un análisis térmico riguroso del sistema de distribución de vapor saturado en una planta de procesamiento de alimentos. El sistema, compuesto por tuberías de acero al carbono Schedule 40, presenta configuraciones complejas que incluyen tramos enterrados y expuestos. Debido a la detección de puntos calientes y pérdidas energéticas, se requiere un análisis detallado para:
+\begin{itemize}
+    \item Cuantificar las pérdidas de calor ($\dot{Q}$) en cada sección.
+    \item Determinar las temperaturas superficiales ($T_{s,int}, T_{s,ext}$) mediante balances térmicos.
+    \item Identificar la sección con mayores pérdidas para priorizar mejoras.
+    \item Diseñar un sistema de aislamiento térmico.
+\end{itemize}
+
+El análisis se basa en un modelo de conducción estacionaria, integrando convección interna, conducción en la tubería y el suelo (mediante factores de forma), y convección externa.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% METODOLOGÍA Y MODELADO TÉRMICO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Metodología y Modelado Térmico}
+
+El análisis se basa en el concepto de circuito de resistencias térmicas en serie. La tasa de transferencia de calor ($\dot{Q}$) para cada sección se calcula mediante la ecuación:
+$$ \dot{Q} = \frac{\Delta T_{\text{total}}}{R_{\text{total}}} $$
+
+\subsection{Sección 1: Horizontal Enterrada}
+
+Para este tramo de 45 m, el circuito térmico consta de tres resistencias:
+\begin{enumerate}
+    \item \textbf{Convección Interna:} $R_{\text{conv,int}} = (h_i A_i)^{-1}$
+    \item \textbf{Conducción en la Tubería:} $R_{\text{tubo}} = \frac{\ln(D_{ext}/D_{int})}{2\pi k_{acero} L_1}$
+    \item \textbf{Conducción en el Suelo:} Se utiliza el factor de forma ($S_1$) para un cilindro horizontal isotérmico de longitud L enterrado en un medio semi-infinito: $S_1 = \frac{2\pi L_1}{\ln(4z/D_{ext})}$. La resistencia es $R_{\text{suelo}} = (S_1 k_{suelo})^{-1}$.
+\end{enumerate}
+
+\subsection{Sección 2: Horizontal Expuesta}
+
+Para el tramo de 12 m expuesto al aire, el circuito térmico es:
+\begin{enumerate}
+    \item \textbf{Convección Interna:} $R_{\text{conv,int}} = (h_i A_i)^{-1}$
+    \item \textbf{Conducción en la Tubería:} $R_{\text{tubo}} = \frac{\ln(D_{ext}/D_{int})}{2\pi k_{acero} L_2}$
+    \item \textbf{Convección Externa:} $R_{\text{conv,ext}} = (h_o A_o)^{-1}$
+\end{enumerate}
+
+\subsection{Sección 3: Vertical}
+
+Para la sección vertical de 2 m de longitud total, el modelo adoptado la divide en dos tramos térmicos en serie:
+\begin{itemize}
+    \item \textbf{Tramo 3.1 (1.2 m expuesto al aire):} Se modela de forma idéntica a la Sección 2, con una longitud de 1.2 m.
+    \item \textbf{Tramo 3.2 (0.8 m enterrado):} Se modela de forma análoga a la Sección 1, usando el factor de forma para un cilindro horizontal con una longitud de 0.8 m.
+\end{itemize}
+
+La pérdida de calor total de la sección es la suma de las pérdidas de ambos tramos: $\dot{Q}_{3,total} = \dot{Q}_{3,1} + \dot{Q}_{3,2}$.
+
+\subsection{Cálculo de Temperaturas Superficiales}
+
+Las temperaturas superficiales interna ($T_{s,int}$) y externa ($T_{s,ext}$) se calculan mediante un balance térmico riguroso, utilizando el flujo de calor $\dot{Q}$ ya calculado para cada sección:
+$$ T_{s,int} = T_{sat} - \dot{Q} \cdot R_{\text{conv,int}} $$
+$$ T_{s,ext} = T_{s,int} - \dot{Q} \cdot R_{\text{tubo}} $$
+
+Los resultados obtenidos del análisis térmico son los siguientes:
+
+\subsubsection*{Sección 1 - Horizontal Enterrada}
+\begin{itemize}
+    \item $T_{s,int,1} = \SI{406.61}{K} = \SI{133.5}{\celsius}$
+    \item $T_{s,ext,1} = \SI{406.51}{K} = \SI{133.4}{\celsius}$
+\end{itemize}
+
+\subsubsection*{Sección 2 - Horizontal Expuesta}
+\begin{itemize}
+    \item $T_{s,int,2} = \SI{406.32}{K} = \SI{133.2}{\celsius}$
+    \item $T_{s,ext,2} = \SI{405.90}{K} = \SI{132.8}{\celsius}$
+\end{itemize}
+
+\subsubsection*{Sección 3 - Vertical Mixta}
+\textbf{Tramo expuesto (1.2 m):}
+\begin{itemize}
+    \item $T_{s,int,3,1} = \SI{406.32}{K} = \SI{133.2}{\celsius}$
+    \item $T_{s,ext,3,1} = \SI{405.90}{K} = \SI{132.8}{\celsius}$
+\end{itemize}
+
+\textbf{Tramo enterrado (0.8 m):}
+\begin{itemize}
+    \item $T_{s,int,3,2} = \SI{406.61}{K} = \SI{133.5}{\celsius}$
+    \item $T_{s,ext,3,2} = \SI{406.51}{K} = \SI{133.4}{\celsius}$
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RESULTADOS Y ANÁLISIS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Resultados y Análisis}
+
+\subsection{Análisis Comparativo de las Secciones}
+
+La Tabla \ref{tab:comparativa} resume los resultados clave obtenidos para cada sección del sistema.
+
+\begin{table}[H]
+\centering
+\caption{Tabla comparativa de las tres secciones del sistema.}
+\label{tab:comparativa}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Parámetro} & \textbf{Sección 1} & \textbf{Sección 2} & \textbf{Sección 3} \\
+& (Horizontal Enterrada) & (Horizontal Expuesta) & (Vertical Mixta) \\
+\midrule
+Longitud ($L$) & \SI{45}{\meter} & \SI{12}{\meter} & \SI{2}{\meter} \\
+Factor de Forma ($S$) & \SI{84.85}{\meter} & N/A & \SI{1.509}{\meter} \\
+Resistencia Total ($R_{total}$) & \SI{0.009838}{K/W} & \SI{0.009346}{K/W} & \SI{0.09346}{K/W} (exp) / \SI{0.5534}{K/W} (ent) \\
+$T_{s,int}$ & \SI{133.5}{\celsius} & \SI{133.2}{\celsius} & \SI{133.2}{\celsius} (exp) / \SI{133.5}{\celsius} (ent) \\
+$T_{s,ext}$ & \SI{133.4}{\celsius} & \SI{132.8}{\celsius} & \SI{132.8}{\celsius} (exp) / \SI{133.4}{\celsius} (ent) \\
+\textbf{Pérdida Total ($\dot{Q}$)} & \textbf{\SI{11746}{W}} & \textbf{\SI{12685}{W}} & \textbf{\SI{1477}{W}} \\
+\textbf{Pérdida Específica ($\dot{q}$)} & \textbf{\SI{261.0}{W/m}} & \textbf{\SI{1057.1}{W/m}} & \textbf{\SI{738.7}{W/m}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+La pérdida de calor total del sistema es $\dot{Q}_{total} = \SI{25909}{W}$. La distribución porcentual es:
+\begin{itemize}
+    \item \textbf{Sección 1:} 45.3\%
+    \item \textbf{Sección 2:} 49.0\%
+    \item \textbf{Sección 3:} 5.7\%
+\end{itemize}
+
+\subsection{Verificación de Validez de Factores de Forma}
+
+Se verificaron las condiciones de aplicabilidad para los factores de forma:
+\begin{itemize}
+    \item \textbf{Sección 1 (Horizontal):} La condición $z > 1.5 D_{ext}$ se cumple, ya que $0.8 > 1.5 \times 0.1143$ ($0.8 > 0.171$). El resultado del chequeo fue \textbf{VÁLIDO}.
+    \item \textbf{Sección 3 (Vertical - Parte Expuesta):} La condición $L \gg D_{ext}$ ($L > 10 D_{ext}$) se cumple, ya que $1.2 > 10 \times 0.1143$ ($1.2 > 1.143$). El resultado del chequeo fue \textbf{VÁLIDO}.
+\end{itemize}
+
+\subsection{Análisis Paramétricos}
+
+\subsubsection{Efecto de la Profundidad de Enterramiento ($z$)}
+
+La Figura \ref{fig:profundidad} muestra cómo la pérdida de calor en la Sección 1 disminuye a medida que aumenta la profundidad de enterramiento. A mayor profundidad, la resistencia térmica del suelo aumenta, reduciendo las pérdidas.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            title={Efecto de la Profundidad en $\dot{Q}_1$},
+            xlabel={Profundidad de enterramiento, $z$ [m]},
+            ylabel={Pérdida de calor, $\dot{Q}_1$ [W]},
+            xmin=0, xmax=0.8,
+            ymin=10000, ymax=40000,
+            grid=major,
+            width=0.8\textwidth,
+            height=0.4\textheight,
+        ]
+        \addplot[color=purple, mark=*, mark size=1.5pt] table {
+            0.08422 36082
+            0.1263 26277
+            0.1684 22030
+            0.2105 19576
+            0.2526 17942
+            0.2947 16760
+            0.3368 15855
+            0.379 15134
+            0.4211 14543
+            0.4632 14046
+            0.5053 13622
+            0.5474 13253
+            0.5895 12929
+            0.6316 12642
+            0.6737 12384
+            0.7158 12151
+            0.7579 11940
+            0.8 11746
+        };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Pérdida de calor en la Sección 1 en función de la profundidad.}
+    \label{fig:profundidad}
+\end{figure}
+
+\subsubsection{Efecto de la Velocidad del Viento ($V_{viento}$)}
+
+La Figura \ref{fig:viento} muestra el impacto de la velocidad del viento en la Sección 2. Un aumento en la velocidad del viento incrementa el coeficiente de convección externo ($h_o$), lo que reduce la resistencia térmica y aumenta significativamente las pérdidas de calor.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            title={Efecto de la Velocidad del Viento en $\dot{Q}_2$},
+            xlabel={Velocidad del viento, $V_{viento}$ [m/s]},
+            ylabel={Pérdida de calor, $\dot{Q}_2$ [W]},
+            xmin=0, xmax=4,
+            grid=major,
+            width=0.8\textwidth,
+            height=0.4\textheight,
+        ]
+        \addplot[color=orange, mark=*, mark size=1.5pt] table {
+            0 4231
+            0.4211 5044
+            0.8421 5856
+            1.263 6668
+            1.684 7480
+            2.105 8290
+            2.526 9100
+            2.947 9909
+            3.368 10717
+            3.789 11525
+            4 11929
+        };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Pérdida de calor en la Sección 2 en función de la velocidad del viento.}
+    \label{fig:viento}
+\end{figure}
+
+\subsubsection{Diseño de Aislamiento para la Sección 2}
+
+Se analizó el efecto de añadir un aislante de lana de roca ($k_{ais} = 0.040$ W/m·K) a la Sección 2. La Figura \ref{fig:aislamiento} muestra cómo las pérdidas de calor disminuyen drásticamente con el espesor del aislante. Aplicando el método del codo (Elbow Method), se determina que el espesor óptimo es de 11 mm. Con este espesor, la pérdida de calor se reduce de \SI{12685}{W} a \SI{1751}{W}, una reducción del 86.2\%.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            title={Diseño de Aislamiento para la Sección 2},
+            xlabel={Espesor de aislamiento, $t_{ais}$ [mm]},
+            ylabel={Pérdida de calor, $\dot{Q}_2$ [W]},
+            xmin=0, xmax=40,
+            grid=major,
+            width=0.8\textwidth,
+            height=0.4\textheight,
+        ]
+        \addplot[color=teal, mark=*, mark size=1.5pt] table[x expr=\thisrowno{0}*1000] {
+            0.000 12685
+            0.001 7853
+            0.002 5713
+            0.003 4506
+            0.004 3731
+            0.005 3191
+            0.006 2793
+            0.007 2488
+            0.008 2246
+            0.009 2050
+            0.010 1887
+            0.011 1751
+            0.012 1634
+            0.013 1534
+            0.014 1446
+            0.015 1369
+            0.016 1300
+            0.017 1239
+            0.018 1184
+            0.019 1134
+            0.020 1089
+            0.030 794.3
+            0.040 639.9
+        };
+        % Resaltar el punto óptimo
+        \addplot[mark=*, mark options={fill=red}, only marks] coordinates {(11, 1751)};
+        \node[pin=135:{\small Óptimo: 11 mm}] at (axis cs:11,1751) {};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Pérdida de calor en la Sección 2 en función del espesor de aislamiento.}
+    \label{fig:aislamiento}
+\end{figure}
+
+\section{Diagnóstico de Anomalía y Recomendaciones}
+
+\subsection{Diagnóstico de Falla (Superficie a 45°C)}
+
+Una temperatura superficial del suelo de 45°C, muy superior a los 18°C del entorno, indica una drástica disminución de la resistencia térmica del suelo. Las causas probables, en orden de gravedad, son:
+\begin{enumerate}
+    \item \textbf{Aumento de la Conductividad del Suelo ($k_{suelo}$):} La saturación del suelo con agua puede duplicar o triplicar su conductividad, reduciendo la resistencia $R = (Sk)^{-1}$ y aumentando la fuga de calor.
+    \item \textbf{Menor Profundidad de Enterramiento ($z$):} Si la tubería está más cerca de la superficie, el término $\ln(4z/D)$ en el factor de forma disminuye, lo que reduce la resistencia térmica del suelo.
+    \item \textbf{Fuga de Vapor (Causa más Grave):} Una fisura en la tubería inyectaría una enorme cantidad de energía (calor latente) directamente al terreno. Este es el peor escenario, ya que representa un riesgo de seguridad y una pérdida económica masiva.
+\end{enumerate}
+
+\subsection{Priorización de Mejoras Térmicas}
+
+Para decidir qué sección priorizar, se analiza la pérdida de calor específica ($\dot{q}$ en W/m), que indica la ineficiencia por metro.
+\begin{itemize}
+    \item $q_1$ (Horizontal Enterrada): \SI{261.0}{W/m}
+    \item $q_2$ (Horizontal Expuesta): \SI{1057.1}{W/m}
+    \item $q_3$ (Vertical Mixta): \SI{738.7}{W/m}
+\end{itemize}
+
+La sección que se debe priorizar es, sin duda, la Sección 2 (Horizontal Expuesta).
+
+\textbf{Justificación}
+\begin{enumerate}
+    \item \textbf{Mayor Ineficiencia:} La Sección 2 tiene la pérdida de calor por metro más alta, siendo casi cuatro veces mayor que la de la tubería enterrada.
+    \item \textbf{Mayor Pérdida Absoluta:} Representa casi la mitad (49.0\%) de la pérdida de calor total del sistema.
+    \item \textbf{Facilidad de Implementación:} Es mucho más práctico y económico aplicar aislamiento a una tubería expuesta que excavar 45 metros de tubería enterrada. Como se demostró, una capa de 11 mm de aislante reduce sus pérdidas en más de un 86\%.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CONCLUSIONES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusiones}
+
+El análisis térmico del sistema de distribución de vapor ha permitido cuantificar las pérdidas energéticas y fundamentar decisiones de mejora. Las principales conclusiones son:
+\begin{enumerate}
+    \item La pérdida de calor total del sistema es de \SI{25.91}{kW}.
+    \item La Sección 2 (Horizontal Expuesta) es el componente más ineficiente del sistema, responsable del 49.0\% de las pérdidas totales y con la mayor tasa de pérdida por metro (\SI{1057}{W/m}).
+    \item El análisis paramétrico demuestra la alta sensibilidad del sistema a variables como la profundidad de enterramiento y, especialmente, la velocidad del viento.
+    \item Es técnica y económicamente viable implementar mejoras. Se recomienda instalar un aislamiento de lana de roca con un espesor de 11 mm en la Sección 2, lo que reduciría la pérdida de calor total del sistema en aproximadamente \SI{10.9}{kW} (un 42\%).
+    \item La anomalía reportada (45°C en la superficie) probablemente se deba a un aumento de la humedad del suelo, una menor profundidad o una fuga de vapor, requiriendo una inspección inmediata.
+\end{enumerate}
+
+Se recomienda priorizar la intervención en la Sección 2 para lograr la mejora más significativa en la eficiencia energética del sistema.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APÉNDICE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\section{Código EES Utilizado}
+\begin{lstlisting}[language=Pascal, caption=Código completo del modelo en EES]
+FUNCTION BOOL(z1;D_ext)
+	IF z1>1,5*D_ext THEN BOOL=1 ELSE BOOL=0
+END
+
+FUNCTION BOOL2(L_3;D_ext)
+	IF L_3>10*D_ext THEN BOOL2=1 ELSE BOOL2=0
+END
+
+"Dimensiones Schedule 40 - Robert L. Mott 7a Ed - Tabla F.1"
+
+D_int = 102,3e-3 [m]
+D_ext = 114,3e-3 [m]
+t = ((D_ext - D_int)/2)
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la seccion 1 horizontal enterrada tenemos: "
+L_1 = 45 [m] "L>>D" "y" "z>1,5D"
+z1 = 0,8 [m]
+hcv_int1 = 8500 [W/m^2*K]
+k_steel = 45 [W/m*K]
+k_suelo = 1,2 [W/m*K]
+T_suelo = (18+273,15) [K]
+S_1 = (2*pi*L_1)/ln(4*z1/D_ext)
+
+"De la Tabla A-9 Cengel Heat and Transfer Mass 6th Ed""Interpolamos y obtenemos" "T_sat = 133,2785088 °C"
+
+P = 300 [kPa]
+T_sat = T_sat(Water;P=P)
+T_1 = T_sat
+T_2 = T_suelo
+
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la seccion 3 vertical enterrada tenemos: "
+
+L_3 = 1,2 [m] "L>>D" "y" "L>10D"
+z3 = 0,8 [m]
+L_3_total = L_3+z3
+hcv_int3 = 8500 [W/m^2*K]
+S_3 = (2*pi*z3)/ln(4*z3/D_ext)
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la seccion 2 horizontal expuesta tenemos: "
+
+L_2 = 12 [m] "L>>D"
+hcv_int2 = 8500 [W/m^2*K]
+T_amb = (15+273,15) [K]
+"V_wind = 4 [m/s]"
+h_o1 = 25 [W/m^2*K]
+"h_o1 = 8,3 [(W/m^2*K)] + 3,8[(W/m^2*K)/(m/s)]  * V_wind"
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Recubrimiento"
+
+k_ais = 0,040 [W/m*K]
+t_ais = 11e-3 [m]
+D_ais = D_ext+2*(t_ais)
+r_ais = D_ais/2
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+"Para la seccion 1 tenemos"
+
+"1. Modelar termicamente la Seccion 1 (horizontal enterrada) usando el factor de forma apropiado, determinando Q?1 [W] y q?1 [W/m]"
+
+"2. Calcular las temperaturas superficiales interna y externa (Ts,int,1, Ts,ext,1) mediante balance termico riguroso"
+
+A_s1 = pi*D_int*L_1
+
+R1_cv1 = (1)/(hcv_int1*A_s1)
+R1_cd1 = (ln(D_ext/D_int))/(2*pi*k_steel*L_1)
+R1_cd2 = 1/(S_1*k_suelo)
+R1_total = R1_cv1 + R1_cd1 + R1_cd2
+
+Q_dot_1 = (T_sat-T_suelo)/(R1_total)
+
+Q_dot_1 =  (T_sat-Ts_int1)/(R1_cv1)
+
+Q_dot_1 = (Ts_ext1-T_suelo)/(R1_cd2)
+
+q_1 = Q_dot_1/L_1
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la seccion 3 tenemos"
+
+"3. Modelar termicamente la Seccion 3 (vertical enterrada) usando el factor de forma correspondiente, determinando Q?3 [W] y q?3 [W/m]"
+
+"4. Calcular las temperaturas superficiales (Ts,int,3, Ts,ext,3) de la tuberia vertical"
+"Hay que tener en cuenta que 3/5 partes estan expuestas al aire, asi entonces existe una perdida por conveccion con el ambiente considerable"
+
+A_s3 = pi*D_int*z3
+A_s3_2 = pi*D_ext*L_3
+
+"Para los 1,2m expuestos al aire"
+
+R3_cv1_1 = (1)/(hcv_int3*(pi*D_int*L_3))
+R3_cd1_1 = (ln(D_ext/D_int))/(2*pi*k_steel*L_3)
+R3_cv2_1 = (1)/(h_o1*A_s3_2)
+R3_total_1 = R3_cv1_1 + R3_cd1_1 + R3_cv2_1
+
+Q_dot_3_1 = (T_sat-T_amb)/(R3_total_1)
+Q_dot_3_1 = (T_sat-Ts_int3_1)/R3_cv1_1
+Q_dot_3_1 = (Ts_ext3_1-T_amb)/(R3_cv2_1)
+
+"Para los 0,8m enterrados"
+
+R3_cv1_2 = (1)/(hcv_int3*A_s3)
+R3_cd1_2 = (ln(D_ext/D_int))/(2*pi*k_steel*z3)
+R3_cd2_2 = 1/(S_3*k_suelo)
+R3_total_2 = R3_cv1_2+ R3_cd1_2 + R3_cd2_2
+
+Q_dot_3_2 = (T_sat-T_suelo)/(R3_total_2)
+
+Q_dot_3_2 =  (T_sat-Ts_int3_2)/(R3_cv1_2)
+
+Q_dot_3_2 = (Ts_ext3_2-T_suelo)/(R3_cd2_2)
+
+Q_dot_3_total = Q_dot_3_1 + Q_dot_3_2
+
+q_3 = Q_dot_3_total/L_3_total
+                                                                                        
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la seccion 2 tenemos"
+
+"5. Modelar termicamente la Seccion 2 (horizontal expuesta), determinando Q?2 [W] y q?2 [W/m]."
+"6. Calcular las temperaturas superficiales (Ts,int,2, Ts,ext,2) de la tuberia expuesta."
+
+A_s2 = pi*D_int*L_2
+A_s22 = pi*D_ext*L_2
+
+R2_cv1 = (1)/(hcv_int2*A_s2)
+R2_cd1 = (ln(D_ext/D_int))/(2*pi*k_steel*L_2)
+R2_cv2 = (1)/(h_o1*A_s22)
+R2_total = R2_cv1 + R2_cd1 + R2_cv2
+
+Q_dot_2 = (T_sat-T_amb)/(R2_total)
+Q_dot_2 =  (T_sat-Ts_int2)/(R2_cv1)
+Q_dot_2 = (Ts_ext2-T_amb)/(R2_cv2)
+
+q_2 = Q_dot_2/L_2
+
+"7. Comparar las TRES secciones mediante tabla que incluya: longitud, factor de forma, resistencia total, temperaturas superficiales, perdidas totales y especificas."
+
+"8. Calcular las perdidas totales del sistema: Q?total = Q?1 + Q?3 + Q?2 y el porcentaje de cada
+seccion."
+
+Q_dot_total = Q_dot_1 + Q_dot_3_total + Q_dot_2
+
+perc1 = (100*Q_dot_1)/Q_dot_total
+perc3 = (100*Q_dot_3_total)/Q_dot_total
+perc2 = (100*Q_dot_2)/Q_dot_total	
+
+"9. Verificar la validez de los factores de forma: (a) z > 1.5D para horizontal enterrada, y (b) L > 10D para vertical."
+
+CumpleHorizontal = BOOL(z1;D_ext)
+CumpleVertical = BOOL2(L_3;D_ext)
+
+"10. Analizar parametricamente el efecto de la profundidad (z) sobre las perdidas en el tramo horizontal."
+
+"Solved in Table 1"
+
+"11. Analizar parametricamente el efecto de la longitud del tramo vertical (L3) sobre las perdidas."
+
+"Solved in Table 2"
+
+"12. Evaluar el efecto de la velocidad del viento sobre las perdidas en el tramo expuesto usando:"
+"ho = 8.3 + 3.8 · Vviento [W/m²·°C]."
+
+"Solved in Table 3"
+
+"13. Disenar un sistema de aislamiento con lana de roca para el tramo expuesto, determinando el espesor optimo."
+
+R2_ais = (ln(D_ais/D_ext))/(2*pi*k_ais*L_2)
+R2_total_2 = R2_cv1 + R2_cd1 + R2_cv2 + R2_ais
+Q_dot_2_2 = (T_sat-T_amb)/(R2_total_2)
+Q_dot_total_2 = Q_dot_1 + Q_dot_3_total + Q_dot_2_2
+
+"Solved in Table 4"
+
+"Utilizando el criterio estadistico Elbow Method, obtenemos que el espesor optimo es 11mm""Asi las perdidas disminuyen desde 12685W a 1751W, consiguiendo la mejor inversion costo-beneficio"
+
+"14. Diagnosticar la anomalia reportada: si la temperatura de la superficie del suelo alcanza 45°C cuando deberia estar mucho menor, identificar posibles causas."
+\end{lstlisting}
+
+
+\end{document}

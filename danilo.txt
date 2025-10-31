@@ -1,0 +1,189 @@
+
+
+FUNCTION BOOL(z1;D_ext)
+	IF z1>1,5*D_ext THEN BOOL=1 ELSE BOOL=0
+END
+
+FUNCTION BOOL2(L_3;D_ext)
+	IF L_3>10*D_ext THEN BOOL2=1 ELSE BOOL2=0
+END
+
+"Dimensiones Schedule 40 - Robert L. Mott 7a Ed - Tabla F.1"
+
+D_int = 102,3e-3 [m]
+D_ext = 114,3e-3 [m]
+t = ((D_ext - D_int)/2)
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la sección 1 horizontal enterrada tenemos: "
+L_1 = 45 [m] "L>>D" "y" "z>1,5D"
+z1 = 0,8 [m]
+hcv_int1 = 8500 [W/m^2*K]
+k_steel = 45 [W/m*K]
+k_suelo = 1,2 [W/m*K]
+T_suelo = (18+273,15) [K]
+S_1 = (2*pi*L_1)/ln(4*z1/D_ext)
+
+"De la Tabla A-9 Cengel Heat and Transfer Mass 6th Ed""Interpolamos y obtenemos" "T_sat = 133,2785088 °C"
+
+P = 300 [kPa]
+T_sat = T_sat(Water;P=P)
+T_1 = T_sat
+T_2 = T_suelo
+
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la sección 3 vertical enterrada tenemos: "
+
+L_3 = 1,2 [m] "L>>D" "y" "L>10D"
+z3 = 0,8 [m]
+L_3_total = L_3+z3
+hcv_int3 = 8500 [W/m^2*K]
+S_3 = (2*pi*z3)/ln(4*z3/D_ext)
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la sección 2 horizontal expuesta tenemos: "
+
+L_2 = 12 [m] "L>>D"
+hcv_int2 = 8500 [W/m^2*K]
+T_amb = (15+273,15) [K]
+"V_wind = 4 [m/s]"
+h_o1 = 25 [W/m^2*K]
+"h_o1 = 8,3 [(W/m^2*K)] + 3,8[(W/m^2*K)/(m/s)]  * V_wind"
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Recubrimiento"
+
+k_ais = 0,040 [W/m*K]
+t_ais = 11e-3 [m]
+D_ais = D_ext+2*(t_ais)
+r_ais = D_ais/2
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+"Para la sección 1 tenemos"
+
+"1. Modelar termicamente la Seccion 1 (horizontal enterrada) usando el factor de forma apropiado, determinando Q?1 [W] y q?1 [W/m]"
+
+"2. Calcular las temperaturas superficiales interna y externa (Ts,int,1, Ts,ext,1) mediante balance termico riguroso"
+
+A_s1 = pi*D_int*L_1
+
+R1_cv1 = (1)/(hcv_int1*A_s1)
+R1_cd1 = (ln(D_ext/D_int))/(2*pi*k_steel*L_1)
+R1_cd2 = 1/(S_1*k_suelo)
+R1_total = R1_cv1 + R1_cd1 + R1_cd2
+
+Q_dot_1 = (T_sat-T_suelo)/(R1_total)
+
+Q_dot_1 =  (T_sat-Ts_int1)/(R1_cv1)
+
+Q_dot_1 = (Ts_ext1-T_suelo)/(R1_cd2)
+
+q_1 = Q_dot_1/L_1
+
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la sección 3 tenemos"
+
+"3. Modelar termicamente la Seccion 3 (vertical enterrada) usando el factor de forma correspondiente, determinando Q?3 [W] y q?3 [W/m]"
+
+"4. Calcular las temperaturas superficiales (Ts,int,3, Ts,ext,3) de la tuberia vertical"
+"Hay que tener en cuenta que 3/5 partes están expuestas al aire, así entonces existe una perdida por convección con el ambiente considerable"
+
+A_s3 = pi*D_int*z3
+A_s3_2 = pi*D_ext*L_3
+
+"Para los 1,2m expuestos al aire"
+
+R3_cv1_1 = (1)/(hcv_int3*(pi*D_int*L_3))
+R3_cd1_1 = (ln(D_ext/D_int))/(2*pi*k_steel*L_3)
+R3_cv2_1 = (1)/(h_o1*A_s3_2)
+R3_total_1 = R3_cv1_1 + R3_cd1_1 + R3_cv2_1
+
+Q_dot_3_1 = (T_sat-T_amb)/(R3_total_1)
+Q_dot_3_1 = (T_sat-Ts_int3_1)/R3_cv1_1
+Q_dot_3_1 = (Ts_ext3_1-T_amb)/(R3_cv2_1)
+
+"Para los 0,8m enterrados"
+
+R3_cv1_2 = (1)/(hcv_int3*A_s3)
+R3_cd1_2 = (ln(D_ext/D_int))/(2*pi*k_steel*z3)
+R3_cd2_2 = 1/(S_3*k_suelo)
+R3_total_2 = R3_cv1_2+ R3_cd1_2 + R3_cd2_2
+
+Q_dot_3_2 = (T_sat-T_suelo)/(R3_total_2)
+
+Q_dot_3_2 =  (T_sat-Ts_int3_2)/(R3_cv1_2)
+
+Q_dot_3_2 = (Ts_ext3_2-T_suelo)/(R3_cd2_2)
+
+Q_dot_3_total = Q_dot_3_1 + Q_dot_3_2
+
+q_3 = Q_dot_3_total/L_3_total
+                                                                                        
+"---------------------------------------------------------------------------------------------------------------------------------------------------------"
+
+"Para la sección 2 tenemos"
+
+"5. Modelar termicamente la Seccion 2 (horizontal expuesta), determinando Q?2 [W] y q?2 [W/m]."
+"6. Calcular las temperaturas superficiales (Ts,int,2, Ts,ext,2) de la tuberia expuesta."
+
+A_s2 = pi*D_int*L_2
+A_s22 = pi*D_ext*L_2
+
+R2_cv1 = (1)/(hcv_int2*A_s2)
+R2_cd1 = (ln(D_ext/D_int))/(2*pi*k_steel*L_2)
+R2_cv2 = (1)/(h_o1*A_s22)
+R2_total = R2_cv1 + R2_cd1 + R2_cv2
+
+Q_dot_2 = (T_sat-T_amb)/(R2_total)
+Q_dot_2 =  (T_sat-Ts_int2)/(R2_cv1)
+Q_dot_2 = (Ts_ext2-T_amb)/(R2_cv2)
+
+q_2 = Q_dot_2/L_2
+
+"7. Comparar las TRES secciones mediante tabla que incluya: longitud, factor de forma, resistencia total, temperaturas superficiales, perdidas totales y especificas."
+
+"8. Calcular las perdidas totales del sistema: Q?total = Q?1 + Q?3 + Q?2 y el porcentaje de cada
+seccion."
+
+Q_dot_total = Q_dot_1 + Q_dot_3_total + Q_dot_2
+
+perc1 = (100*Q_dot_1)/Q_dot_total
+perc3 = (100*Q_dot_3_total)/Q_dot_total
+perc2 = (100*Q_dot_2)/Q_dot_total	
+
+"9. Verificar la validez de los factores de forma: (a) z > 1.5D para horizontal enterrada, y (b) L > 10D para vertical."
+
+CumpleHorizontal = BOOL(z1;D_ext)
+CumpleVertical = BOOL2(L_3;D_ext)
+
+"10. Analizar parametricamente el efecto de la profundidad (z) sobre las perdidas en el tramo horizontal."
+
+"Solved in Table 1"
+
+"11. Analizar parametricamente el efecto de la longitud del tramo vertical (L3) sobre las perdidas."
+
+"Solved in Table 2"
+
+"12. Evaluar el efecto de la velocidad del viento sobre las perdidas en el tramo expuesto usando:"
+"ho = 8.3 + 3.8 · Vviento [W/m²·°C]."
+
+"Solved in Table 3"
+
+"13. Disenar un sistema de aislamiento con lana de roca para el tramo expuesto, determinando el espesor optimo."
+
+R2_ais = (ln(D_ais/D_ext))/(2*pi*k_ais*L_2)
+R2_total_2 = R2_cv1 + R2_cd1 + R2_cv2 + R2_ais
+Q_dot_2_2 = (T_sat-T_amb)/(R2_total_2)
+Q_dot_total_2 = Q_dot_1 + Q_dot_3_total + Q_dot_2_2
+
+"Solved in Table 4"
+
+"Utilizando el criterio estadístico Elbow Method, obtenemos que el espesor óptimo es 11mm""Así las perdidas disminuyen desde 12685W a 1751W, consiguiendo la mejor inversión costo-beneficio"
+
+"14. Diagnosticar la anomalia reportada: si la temperatura de la superficie del suelo alcanza 45°C cuando deberia estar mucho menor, identificar posibles causas."

@@ -1,0 +1,1294 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PREÁMBULO Y CONFIGURACIÓN DEL DOCUMENTO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt, a4paper]{article}
+
+% Paquetes básicos
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{longtable}
+\usepackage{booktabs} % Para tablas más profesionales
+\usepackage{geometry} % Para márgenes
+\usepackage[hidelinks]{hyperref} % Para links sin bordes
+\usepackage{float} % Para mejor control de flotantes (figuras, tablas)
+\usepackage{siunitx} % Para unidades del SI
+\usepackage{pgfplots} % Para crear gráficas profesionales
+\pgfplotsset{compat=1.17}
+\usepackage{listings} % Para mostrar código
+\usepackage{xcolor}   % Para colores en el código
+
+% Configuración de la página
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=20mm,
+ top=20mm,
+}
+
+% Configuración para el código EES
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{eesstyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{blue},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\footnotesize\ttfamily,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=eesstyle}
+% Comando para el título
+\title{
+    \textbf{Análisis Térmico de un Sistema de Distribución de Vapor con Geometrías Complejas} \\
+    \large Tarea 1 - Corte 2: Transferencia de Calor
+}
+\author{Danilo Ruiz}
+\date{31 de Octubre de 2025 \\ \vspace{1cm}
+        \textbf{Profesor:} Jesús David Rhenals \\
+        \textbf{Asignatura:} Transferencia de Calor \\
+        \textbf{Programa:} Ingeniería Mecánica \\
+        \textbf{Universidad de Córdoba}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% INICIO DEL DOCUMENTO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RESUMEN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+Este informe presenta un análisis térmico completo de un sistema de distribución de vapor industrial, compuesto por tres secciones con diferentes configuraciones. Utilizando el método de resistencias térmicas en serie y los factores de forma de Çengel, se cuantificaron las pérdidas de calor y las temperaturas superficiales para cada sección.
+
+Los resultados indican que la pérdida de calor total del sistema es de \textbf{\SI{25909}{W}}. La sección horizontal expuesta (Sección 2) es la que presenta la mayor pérdida de calor total y específica, con \SI{12685}{W} y \SI{1057}{W/m} respectivamente, representando el 49.0\% de la pérdida total. Se realizó un análisis paramétrico para evaluar el efecto de la profundidad, la longitud y la velocidad del viento. Adicionalmente, se determinó un espesor óptimo de aislamiento de lana de roca de \textbf{11 mm} para la sección expuesta, capaz de reducir sus pérdidas en un 86.2\%. Finalmente, se diagnostican las posibles causas de una anomalía térmica y se justifica la priorización de mejoras en la Sección 2.
+
+\vspace{1cm}
+\textbf{Palabras clave:} Transferencia de calor, factores de forma, resistencias térmicas, aislamiento, tuberías enterradas, análisis paramétrico.
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% INTRODUCCIÓN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introducción}
+
+El objetivo de este estudio es realizar un análisis térmico riguroso del sistema de distribución de vapor saturado en una planta de procesamiento de alimentos. El sistema, compuesto por tuberías de acero al carbono Schedule 40, presenta configuraciones complejas que incluyen tramos enterrados y expuestos. Debido a la detección de puntos calientes y pérdidas energéticas, se requiere un análisis detallado para:
+\begin{itemize}
+    \item Cuantificar las pérdidas de calor ($\dot{Q}$) en cada sección.
+    \item Determinar las temperaturas superficiales ($T_{s,int}, T_{s,ext}$) mediante balances térmicos.
+    \item Identificar la sección con mayores pérdidas para priorizar mejoras.
+    \item Diseñar un sistema de aislamiento térmico.
+\end{itemize}
+El análisis se basa en un modelo de conducción estacionaria, integrando convección interna, conducción en la tubería y el suelo (mediante factores de forma), y convección externa.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% METODOLOGÍA Y MODELADO TÉRMICO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Metodología y Modelado Térmico}
+El análisis se basa en el concepto de \textbf{circuito de resistencias térmicas en serie}. La tasa de transferencia de calor ($\dot{Q}$) para cada sección se calcula mediante la ecuación:
+$$ \dot{Q} = \frac{\Delta T_{\text{total}}}{R_{\text{total}}} $$
+
+\subsection{Sección 1: Horizontal Enterrada}
+Para este tramo de 45 m, el circuito térmico consta de tres resistencias:
+\begin{enumerate}
+    \item \textbf{Convección Interna:} $R_{\text{conv,int}} = (h_i A_i)^{-1}$
+    \item \textbf{Conducción en la Tubería:} $R_{\text{tubo}} = \frac{\ln(D_{ext}/D_{int})}{2\pi k_{acero} L_1}$
+    \item \textbf{Conducción en el Suelo:} Se utiliza el factor de forma ($S_1$) para un cilindro horizontal isotérmico de longitud L enterrado en un medio semi-infinito: $S_1 = \frac{2\pi L_1}{\ln(4z/D_{ext})}$. La resistencia es $R_{\text{suelo}} = (S_1 k_{suelo})^{-1}$.
+\end{enumerate}
+
+\subsection{Sección 2: Horizontal Expuesta}
+Para el tramo de 12 m expuesto al aire, el circuito térmico es:
+\begin{enumerate}
+    \item \textbf{Convección Interna:} $R_{\text{conv,int}} = (h_i A_i)^{-1}$
+    \item \textbf{Conducción en la Tubería:} $R_{\text{tubo}} = \frac{\ln(D_{ext}/D_{int})}{2\pi k_{acero} L_2}$
+    \item \textbf{Convección Externa:} $R_{\text{conv,ext}} = (h_o A_o)^{-1}$
+\end{enumerate}
+
+\subsection{Sección 3: Vertical}
+Para la sección vertical de 2 m de longitud total, el modelo adoptado la divide en dos tramos térmicos en paralelo:
+\begin{itemize}
+    \item \textbf{Tramo 3.1 (1.2 m expuesto al aire):} Se modela de forma idéntica a la Sección 2, con una longitud de 1.2 m.
+    \item \textbf{Tramo 3.2 (0.8 m enterrado):} Se modela de forma análoga a la Sección 1, usando el factor de forma para un cilindro horizontal con una longitud de 0.8 m.
+\end{itemize}
+La pérdida de calor total de la sección es la suma de las pérdidas de ambos tramos: $\dot{Q}_{3,total} = \dot{Q}_{3,1} + \dot{Q}_{3,2}$.
+
+\subsection{Cálculo de Temperaturas Superficiales}
+Las temperaturas superficiales interna ($T_{s,int}$) y externa ($T_{s,ext}$) se calculan mediante un balance térmico riguroso, utilizando el flujo de calor $\dot{Q}$ ya calculado para cada sección:
+$$ T_{s,int} = T_{sat} - \dot{Q} \cdot R_{\text{conv,int}} $$
+$$ T_{s,ext} = T_{s,int} - \dot{Q} \cdot R_{\text{tubo}} $$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RESULTADOS Y ANÁLISIS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Resultados y Análisis}
+
+\subsection{Análisis Comparativo de las Secciones}
+La Tabla \ref{tab:comparativa} resume los resultados clave obtenidos para cada sección del sistema.
+
+\begin{table}[H]
+\centering
+\caption{Tabla comparativa de las tres secciones del sistema.}
+\label{tab:comparativa}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Parámetro} & \textbf{Sección 1} & \textbf{Sección 2} & \textbf{Sección 3} \\
+& (Horizontal Enterrada) & (Horizontal Expuesta) & (Vertical Mixta) \\
+\midrule
+Longitud ($L$) & \SI{45}{\meter} & \SI{12}{\meter} & \SI{2}{\meter} \\
+Factor de Forma ($S$) & \SI{84.85}{\meter} & N/A & \SI{1.509}{\meter} \\
+Resistencia Total ($R_{total}$) & \SI{0.009838}{K/W} & \SI{0.009346}{K/W} & \SI{0.09346}{K/W} (exp) / \SI{0.5534}{K/W} (ent) \\
+$T_{s,int}$ & \SI{133.5}{\celsius} & \SI{133.2}{\celsius} & \SI{133.2}{\celsius} (exp) / \SI{133.5}{\celsius} (ent) \\
+$T_{s,ext}$ & \SI{133.4}{\celsius} & \SI{132.8}{\celsius} & \SI{132.8}{\celsius} (exp) / \SI{133.4}{\celsius} (ent) \\
+\textbf{Pérdida Total ($\dot{Q}$)} & \textbf{\SI{11746}{W}} & \textbf{\SI{12685}{W}} & \textbf{\SI{1477}{W}} \\
+\textbf{Pérdida Específica ($\dot{q}$)} & \textbf{\SI{261.0}{W/m}} & \textbf{\SI{1057.1}{W/m}} & \textbf{\SI{738.7}{W/m}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+La pérdida de calor total del sistema es $\dot{Q}_{total} = \SI{25909}{W}$. La distribución porcentual es:
+\begin{itemize}
+    \item \textbf{Sección 1:} 45.3\%
+    \item \textbf{Sección 2:} 49.0\%
+    \item \textbf{Sección 3:} 5.7\%
+\end{itemize}
+
+\subsection{Verificación de Validez de Factores de Forma}
+Se verificaron las condiciones de aplicabilidad para los factores de forma:
+\begin{itemize}
+    \item \textbf{Sección 1 (Horizontal):} La condición $z > 1.5 D_{ext}$ se cumple, ya que $0.8 > 1.5 \times 0.1143$ ($0.8 > 0.171$). El resultado del chequeo fue \textbf{VÁLIDO}.
+    \item \textbf{Sección 3 (Vertical - Parte Expuesta):} La condición $L \gg D_{ext}$ ($L > 10 D_{ext}$) se cumple, ya que $1.2 > 10 \times 0.1143$ ($1.2 > 1.143$). El resultado del chequeo fue \textbf{VÁLIDO}.
+\end{itemize}
+
+\subsection{Análisis Paramétricos}
+
+\subsubsection{Efecto de la Profundidad de Enterramiento ($z$)}
+La Figura \ref{fig:profundidad} muestra cómo la pérdida de calor en la Sección 1 disminuye a medida que aumenta la profundidad de enterramiento. A mayor profundidad, la resistencia térmica del suelo aumenta, reduciendo las pérdidas.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            title={Efecto de la Profundidad en $\dot{Q}_1$},
+            xlabel={Profundidad de enterramiento, $z$ [m]},
+            ylabel={Pérdida de calor, $\dot{Q}_1$ [W]},
+            xmin=0, xmax=0.8,
+            ymin=10000, ymax=40000,
+            grid=major,
+            width=0.8\textwidth,
+            height=0.4\textheight,
+        ]
+        \addplot[color=purple, mark=*, mark size=1.5pt] table {
+            0.08422 36082
+            0.1263 26277
+            0.1684 22030
+            0.2105 19576
+            0.2526 17942
+            0.2947 16760
+            0.3368 15855
+            0.379 15134
+            0.4211 14543
+            0.4632 14046
+            0.5053 13622
+            0.5474 13253
+            0.5895 12929
+            0.6316 12642
+            0.6737 12384
+            0.7158 12151
+            0.7579 11940
+            0.8 11746
+        };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Pérdida de calor en la Sección 1 en función de la profundidad.}
+    \label{fig:profundidad}
+\end{figure}
+
+\subsubsection{Efecto de la Velocidad del Viento ($V_{viento}$)}
+La Figura \ref{fig:viento} muestra el impacto de la velocidad del viento en la Sección 2. Un aumento en la velocidad del viento incrementa el coeficiente de convección externo ($h_o$), lo que reduce la resistencia térmica y aumenta significativamente las pérdidas de calor.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            title={Efecto de la Velocidad del Viento en $\dot{Q}_2$},
+            xlabel={Velocidad del viento, $V_{viento}$ [m/s]},
+            ylabel={Pérdida de calor, $\dot{Q}_2$ [W]},
+            xmin=0, xmax=4,
+            grid=major,
+            width=0.8\textwidth,
+            height=0.4\textheight,
+        ]
+        \addplot[color=orange, mark=*, mark size=1.5pt] table {
+            0 4231
+            0.4211 5044
+            0.8421 5856
+            1.263 6668
+            1.684 7480
+            2.105 8290
+            2.526 9100
+            2.947 9909
+            3.368 10717
+            3.789 11525
+            4 11929
+        };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Pérdida de calor en la Sección 2 en función de la velocidad del viento.}
+    \label{fig:viento}
+\end{figure}
+
+\subsubsection{Diseño de Aislamiento para la Sección 2}
+Se analizó el efecto de añadir un aislante de lana de roca ($k_{ais} = 0.040$ W/m·K) a la Sección 2. La Figura \ref{fig:aislamiento} muestra cómo las pérdidas de calor disminuyen drásticamente con el espesor del aislante. Aplicando el método del codo (Elbow Method), se determina que el espesor óptimo es de \textbf{11 mm}. Con este espesor, la pérdida de calor se reduce de \SI{12685}{W} a \SI{1751}{W}, una \textbf{reducción del 86.2\%}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            title={Diseño de Aislamiento para la Sección 2},
+            xlabel={Espesor de aislamiento, $t_{ais}$ [mm]},
+            ylabel={Pérdida de calor, $\dot{Q}_2$ [W]},
+            xmin=0, xmax=40,
+            grid=major,
+            width=0.8\textwidth,
+            height=0.4\textheight,
+        ]
+        \addplot[color=teal, mark=*, mark size=1.5pt] table[x expr=\thisrowno{0}*1000] {
+            0.000 12685
+            0.001 7853
+            0.002 5713
+            0.003 4506
+            0.004 3731
+            0.005 3191
+            0.006 2793
+            0.007 2488
+            0.008 2246
+            0.009 2050
+            0.010 1887
+            0.011 1751
+            0.012 1634
+            0.013 1534
+            0.014 1446
+            0.015 1369
+            0.016 1300
+            0.017 1239
+            0.018 1184
+            0.019 1134
+            0.020 1089
+            0.030 794.3
+            0.040 639.9
+        };
+        % Resaltar el punto óptimo
+        \addplot[mark=*, mark options={fill=red}, only marks] coordinates {(11, 1751)};
+        \node[pin=135:{\small Óptimo: 11 mm}] at (axis cs:11,1751) {};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Pérdida de calor en la Sección 2 en función del espesor de aislamiento.}
+    \label{fig:aislamiento}
+\end{figure}
+
+\section{Diagnóstico de Anomalía y Recomendaciones}
+
+\subsection{Diagnóstico de Falla (Superficie a 45°C)}
+Una temperatura superficial del suelo de 45°C, muy superior a los 18°C del entorno, indica una drástica disminución de la resistencia térmica del suelo. Las causas probables, en orden de gravedad, son:
+\begin{enumerate}
+    \item \textbf{Aumento de la Conductividad del Suelo ($k_{suelo}$):} La saturación del suelo con agua puede duplicar o triplicar su conductividad, reduciendo la resistencia $R = (Sk)^{-1}$ y aumentando la fuga de calor.
+    \item \textbf{Menor Profundidad de Enterramiento ($z$):} Si la tubería está más cerca de la superficie, el término $\ln(4z/D)$ en el factor de forma disminuye, lo que reduce la resistencia térmica del suelo.
+    \item \textbf{Fuga de Vapor (Causa más Grave):} Una fisura en la tubería inyectaría una enorme cantidad de energía (calor latente) directamente al terreno. Este es el peor escenario, ya que representa un riesgo de seguridad y una pérdida económica masiva.
+\end{enumerate}
+
+\subsection{Priorización de Mejoras Térmicas}
+Para decidir qué sección priorizar, se analiza la pérdida de calor específica ($\dot{q}$ en W/m), que indica la ineficiencia por metro.
+\begin{itemize}
+    \item $q_1$ (Horizontal Enterrada): \SI{261.0}{W/m}
+    \item $q_2$ (Horizontal Expuesta): \SI{1057.1}{W/m}
+    \item $q_3$ (Vertical Mixta): \SI{738.7}{W/m}
+\end{itemize}
+\textbf{La sección que se debe priorizar es, sin duda, la Sección 2 (Horizontal Expuesta).}
+
+\textbf{Justificación:}
+\begin{enumerate}
+    \item \textbf{Mayor Ineficiencia:} La Sección 2 tiene la pérdida de calor por metro más alta, siendo casi cuatro veces mayor que la de la tubería enterrada.
+    \item \textbf{Mayor Pérdida Absoluta:} Representa casi la mitad (49.0\%) de la pérdida de calor total del sistema.
+    \item \textbf{Facilidad de Implementación:} Es mucho más práctico y económico aplicar aislamiento a una tubería expuesta que excavar 45 metros de tubería enterrada. Como se demostró, una capa de 11 mm de aislante reduce sus pérdidas en más de un 86\%.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CONCLUSIONES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusiones}
+El análisis térmico del sistema de distribución de vapor ha permitido cuantificar las pérdidas energéticas y fundamentar decisiones de mejora. Las principales conclusiones son:
+\begin{enumerate}
+    \item La pérdida de calor total del sistema es de \textbf{\SI{25.91}{kW}}.
+    \item La \textbf{Sección 2 (Horizontal Expuesta)} es el componente más ineficiente del sistema, responsable del 49.0\% de las pérdidas totales y con la mayor tasa de pérdida por metro (\SI{1057}{W/m}).
+    \item El análisis paramétrico demuestra la alta sensibilidad del sistema a variables como la profundidad de enterramiento y, especialmente, la velocidad del viento.
+    \item Es técnica y económicamente viable implementar mejoras. Se recomienda instalar un aislamiento de lana de roca con un espesor de \textbf{11 mm} en la Sección 2, lo que reduciría la pérdida de calor total del sistema en aproximadamente \SI{10.9}{kW} (un 42\%).
+    \item La anomalía reportada (45°C en la superficie) probablemente se deba a un aumento de la humedad del suelo, una menor profundidad o una fuga de vapor, requiriendo una inspección inmediata.
+\end{enumerate}
+Se recomienda priorizar la intervención en la Sección 2 para lograr la mejora más significativa en la eficiencia energética del sistema.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APÉNDICE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\section{Código EES Utilizado}
+\begin{lstlisting}[language=Pascal, caption=Código completo del modelo en EES]
+FUNCTION BOOL(z1;D_ext)
+	IF z1>1.5*D_ext THEN BOOL=1 ELSE BOOL=0
+END
+
+FUNCTION BOOL2(L_3;D_ext)
+	IF L_3>10*D_ext THEN BOOL2=1 ELSE BOOL2=0
+END
+
+"Dimensiones Schedule 40 - Robert L. Mott 7a Ed - Tabla F.1"
+D_int = 102.3e-3 [m]
+D_ext = 114.3e-3 [m]
+t = ((D_ext - D_int)/2)
+
+"----------------------------------------------------------"
+"Seccion 1: Horizontal Enterrada"
+L_1 = 45 [m] 
+z1 = 0.8 [m]
+hcv_int1 = 8500 [W/m^2*K]
+k_steel = 45 [W/m*K]
+k_suelo = 1.2 [W/m*K]
+T_suelo = 18+273.15 [K]
+S_1 = (2*pi*L_1)/ln(4*z1/D_ext)
+
+"Propiedades del fluido"
+P = 300 [kPa]
+T_sat = T_sat(Water;P=P)
+
+"----------------------------------------------------------"
+"Seccion 3: Vertical (Modelo del usuario)"
+L_3 = 1.2 [m] "Parte expuesta"
+z3 = 0.8 [m] "Parte enterrada"
+L_3_total = L_3+z3
+hcv_int3 = 8500 [W/m^2*K]
+S_3 = (2*pi*z3)/ln(4*z3/D_ext) "Factor de forma para la parte enterrada"
+
+"----------------------------------------------------------"
+"Seccion 2: Horizontal Expuesta"
+L_2 = 12 [m]
+hcv_int2 = 8500 [W/m^2*K]
+T_amb = 15+273.15 [K]
+h_o1 = 25 [W/m^2*K] "Nominal"
+"h_o1 = 8.3 + 3.8 * V_wind" "Para análisis paramétrico"
+
+"----------------------------------------------------------"
+"Recubrimiento"
+k_ais = 0.040 [W/m*K]
+t_ais = 11e-3 [m]
+D_ais = D_ext+2*(t_ais)
+
+"----------------------------------------------------------"
+"Cálculos Sección 1"
+A_s1 = pi*D_int*L_1
+R1_cv1 = 1/(hcv_int1*A_s1)
+R1_cd1 = ln(D_ext/D_int)/(2*pi*k_steel*L_1)
+R1_cd2 = 1/(S_1*k_suelo)
+R1_total = R1_cv1 + R1_cd1 + R1_cd2
+Q_dot_1 = (T_sat-T_suelo)/R1_total
+Q_dot_1 = (T_sat-Ts_int1)/R1_cv1
+Ts_ext1 = Ts_int1 - Q_dot_1*R1_cd1
+q_1 = Q_dot_1/L_1
+
+"----------------------------------------------------------"
+"Cálculos Sección 3"
+"Tramo 3.1: 1.2m expuestos"
+A_s3_1_int = pi*D_int*L_3
+A_s3_1_ext = pi*D_ext*L_3
+R3_cv1_1 = 1/(hcv_int3*A_s3_1_int)
+R3_cd1_1 = ln(D_ext/D_int)/(2*pi*k_steel*L_3)
+R3_cv2_1 = 1/(h_o1*A_s3_1_ext)
+R3_total_1 = R3_cv1_1 + R3_cd1_1 + R3_cv2_1
+Q_dot_3_1 = (T_sat-T_amb)/R3_total_1
+Q_dot_3_1 = (T_sat-Ts_int3_1)/R3_cv1_1
+Ts_ext3_1 = Ts_int3_1 - Q_dot_3_1*R3_cd1_1
+
+"Tramo 3.2: 0.8m enterrados"
+A_s3_2_int = pi*D_int*z3
+R3_cv1_2 = 1/(hcv_int3*A_s3_2_int)
+R3_cd1_2 = ln(D_ext/D_int)/(2*pi*k_steel*z3)
+R3_cd2_2 = 1/(S_3*k_suelo)
+R3_total_2 = R3_cv1_2+ R3_cd1_2 + R3_cd2_2
+Q_dot_3_2 = (T_sat-T_suelo)/R3_total_2
+Q_dot_3_2 = (T_sat-Ts_int3_2)/R3_cv1_2
+Ts_ext3_2 = Ts_int3_2 - Q_dot_3_2*R3_cd1_2
+
+Q_dot_3_total = Q_dot_3_1 + Q_dot_3_2
+q_3 = Q_dot_3_total/L_3_total
+
+"----------------------------------------------------------"
+"Cálculos Sección 2"
+A_s2_int = pi*D_int*L_2
+A_s2_ext = pi*D_ext*L_2
+R2_cv1 = 1/(hcv_int2*A_s2_int)
+R2_cd1 = ln(D_ext/D_int)/(2*pi*k_steel*L_2)
+R2_cv2 = 1/(h_o1*A_s2_ext)
+R2_total = R2_cv1 + R2_cd1 + R2_cv2
+Q_dot_2 = (T_sat-T_amb)/R2_total
+Q_dot_2 = (T_sat-Ts_int2)/R2_cv1
+Ts_ext2 = Ts_int2 - Q_dot_2*R2_cd1
+q_2 = Q_dot_2/L_2
+
+"----------------------------------------------------------"
+"Totales y Porcentajes"
+Q_dot_total = Q_dot_1 + Q_dot_3_total + Q_dot_2
+perc1 = (100*Q_dot_1)/Q_dot_total
+perc3 = (100*Q_dot_3_total)/Q_dot_total
+perc2 = (100*Q_dot_2)/Q_dot_total	
+
+"----------------------------------------------------------"
+"Verificación de Validez"
+CumpleHorizontal = BOOL(z1;D_ext)
+CumpleVertical = BOOL2(L_3;D_ext)
+
+"----------------------------------------------------------"
+"Cálculos para Aislamiento (Sección 2)"
+R2_ais = ln(D_ais/D_ext)/(2*pi*k_ais*L_2)
+R2_total_aislado = R2_cv1 + R2_cd1 + R2_cv2 + R2_ais
+Q_dot_2_aislado = (T_sat-T_amb)/R2_total_aislado
+Q_dot_total_aislado = Q_dot_1 + Q_dot_3_total + Q_dot_2_aislado
+\end{lstlisting}
+
+\end{document}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para la secci�n 1 horizontal enterrada tenemos:}
+\begin{equation}
+\label{EES Eqn:10}
+L_{1} = 45   \   \left[ \rm m \right] 
+\end{equation}
+{\color{blue} \rm z$>$1,5D}
+\begin{equation}
+\label{EES Eqn:11}
+\V{z1}  = 0,8   \   \left[ \rm m \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:12}
+\V{hcv} _{int1} = 8500   \   \left[ \rm W/m^{2}\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:13}
+k_{steel} = 45   \   \left[ \rm W/m\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:14}
+k_{suelo} = 1,2   \   \left[ \rm W/m\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:15}
+T_{suelo} =  \left( 18+273,15 \right)    \   \left[ \rm K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:16}
+S_{1} = \frac {2\cdot \pi\cdot L_{1}}{ \ln{ \left( 4\cdot \V{z1}/D_{ext} \right) } } 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm T$_{sat}$ = 133,2785088 �C}
+\begin{equation}
+\label{EES Eqn:17}
+P = 300   \   \left[ \rm kPa \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:18}
+T_{sat} = \tsat \left(\F{Water};\mbox{\ P}=P \right)  
+\end{equation}
+\begin{equation}
+\label{EES Eqn:19}
+T_{1} = T_{sat} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:20}
+T_{2} = T_{suelo} 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ---------------------------------------------------------------------------------------------------------------------------------------------------------}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para la secci�n 3 vertical enterrada tenemos:}
+\begin{equation}
+\label{EES Eqn:21}
+L_{3} = 1,2   \   \left[ \rm m \right] 
+\end{equation}
+{\color{blue} \rm L$>$10D}
+\begin{equation}
+\label{EES Eqn:22}
+\V{z3}  = 0,8   \   \left[ \rm m \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:23}
+L_{3;total} = L_{3}+\V{z3}  
+\end{equation}
+\begin{equation}
+\label{EES Eqn:24}
+\V{hcv} _{int3} = 8500   \   \left[ \rm W/m^{2}\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:25}
+S_{3} = \frac {2\cdot \pi\cdot z3}{ \ln{ \left( 4\cdot \V{z3}/D_{ext} \right) } } 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ---------------------------------------------------------------------------------------------------------------------------------------------------------}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para la secci�n 2 horizontal expuesta tenemos:}
+\begin{equation}
+\label{EES Eqn:26}
+L_{2} = 12   \   \left[ \rm m \right] 
+\end{equation}
+{\color{blue} \rm L$>$$>$D}
+\begin{equation}
+\label{EES Eqn:27}
+\V{hcv} _{int2} = 8500   \   \left[ \rm W/m^{2}\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:28}
+T_{amb} =  \left( 15+273,15 \right)    \   \left[ \rm K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:29}
+h_{o1} = 25   \   \left[ \rm W/m^{2}\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ---------------------------------------------------------------------------------------------------------------------------------------------------------}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Recubrimiento}
+\begin{equation}
+\label{EES Eqn:30}
+k_{ais} = 0,040   \   \left[ \rm W/m\cdot K \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:31}
+t_{ais} = 11\times 10^{-3}   \   \left[ \rm m \right] 
+\end{equation}
+{\color{blue} \rm}
+\begin{equation}
+\label{EES Eqn:32}
+D_{ais} = D_{ext}+2\cdot  \left( t_{ais} \right)  
+\end{equation}
+\begin{equation}
+\label{EES Eqn:33}
+r_{ais} = D_{ais}/2 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ---------------------------------------------------------------------------------------------------------------------------------------------------------}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para la secci�n 1 tenemos}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 1. Modelar termicamente la Seccion 1 (horizontal enterrada) usando el factor de forma apropiado, determinando Q1 [W] y q1 [W/m]}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 2. Calcular las temperaturas superficiales interna y externa (Ts,int,1, Ts,ext,1) mediante balance termico riguroso}
+\begin{equation}
+\label{EES Eqn:34}
+A_{s1} = \pi\cdot D_{int}\cdot L_{1} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:35}
+\V{R1} _{cv1} = \frac {1}{ hcv_{int1}\cdot A_{s1} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:36}
+\V{R1} _{cd1} = \frac {\ln{ \left( D_{ext}/D_{int} \right) }}{ 2\cdot \pi\cdot k_{steel}\cdot L_{1} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:37}
+\V{R1} _{cd2} = \frac {1}{ S_{1}\cdot k_{suelo} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:38}
+\V{R1} _{total} = \V{R1} _{cv1} + \V{R1} _{cd1} + \V{R1} _{cd2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:39}
+\dot {Q}_{1} = \frac {T_{sat}-T_{suelo}}{ R1_{total} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:40}
+\dot {Q}_{1} =  \frac {T_{sat}-\V{Ts} _{int1}}{ R1_{cv1} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:41}
+\dot {Q}_{1} = \frac {\V{Ts} _{ext1}-T_{suelo}}{ R1_{cd2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:42}
+q_{1} = \dot {Q}_{1}/L_{1} 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ---------------------------------------------------------------------------------------------------------------------------------------------------------}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para la secci�n 3 tenemos}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 3. Modelar termicamente la Seccion 3 (vertical enterrada) usando el factor de forma correspondiente, determinando Q3 [W] y q3 [W/m]}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 4. Calcular las temperaturas superficiales (Ts,int,3, Ts,ext,3) de la tuberia vertical}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Hay que tener en cuenta que 3/5 partes est�n expuestas al aire, entonces existe una perdida por convecci�n con el ambiente considerable}
+\begin{equation}
+\label{EES Eqn:43}
+A_{s3} = \pi\cdot D_{int}\cdot z3 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:44}
+A_{s3;2} = \pi\cdot D_{ext}\cdot L_{3} 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para el tramo 1}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para los 1,2m expuestos al aire}
+\begin{equation}
+\label{EES Eqn:45}
+\V{R3} _{cv1} = \frac {1}{ hcv_{int3}\cdot  \left( \pi\cdot D_{int}\cdot L_{3} \right)  } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:46}
+\V{R3} _{cd1} = \frac {\ln{ \left( D_{ext}/D_{int} \right) }}{ 2\cdot \pi\cdot k_{steel}\cdot L_{3} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:47}
+\V{R3} _{cv2} = \frac {1}{ h_{o1}\cdot A_{s3;2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:48}
+\V{R3} _{total;1} = \V{R3} _{cv1} + \V{R3} _{cd1} + \V{R3} _{cv2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:49}
+\dot {Q}_{3;1} = \frac {T_{sat}-T_{amb}}{ R3_{total;1} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:50}
+\dot {Q}_{3;1} =  \frac {T_{sat}-\V{Ts} _{int3;1}}{ R3_{cv1} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:51}
+\dot {Q}_{3;1} = \frac {\V{Ts} _{ext3;1}-T_{amb}}{ R3_{cv2} } 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para el tramo 2}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para los 0,8m enterrados}
+\begin{equation}
+\label{EES Eqn:52}
+\V{R3} _{cv1;2} = \frac {1}{ hcv_{int3}\cdot A_{s3} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:53}
+\V{R3} _{cd1;2} = \frac {\ln{ \left( D_{ext}/D_{int} \right) }}{ 2\cdot \pi\cdot k_{steel}\cdot z3 } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:54}
+\V{R3} _{cd2;2} = \frac {1}{ S_{3}\cdot k_{suelo} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:55}
+\V{R3} _{total;2} = \V{R3} _{cv1;2}+ \V{R3} _{cd1;2} + \V{R3} _{cd2;2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:56}
+\dot {Q}_{3;2} = \frac {T_{sat}-T_{suelo}}{ R3_{total;2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:57}
+\dot {Q}_{3;2} =  \frac {T_{sat}-\V{Ts} _{int3;2}}{ R3_{cv1;2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:58}
+\dot {Q}_{3;2} = \frac {\V{Ts} _{ext3;2}-T_{suelo}}{ R3_{cd2;2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:59}
+\dot {Q}_{3;total} = \dot {Q}_{3;1} + \dot {Q}_{3;2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:60}
+q_{3} = \dot {Q}_{3;total}/L_{3;total} 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ---------------------------------------------------------------------------------------------------------------------------------------------------------}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Para la secci�n 2 tenemos}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 5. Modelar termicamente la Seccion 2 (horizontal expuesta), determinando Q2 [W] y q2 [W/m].}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 6. Calcular las temperaturas superficiales (Ts,int,2, Ts,ext,2) de la tuberia expuesta.}
+\begin{equation}
+\label{EES Eqn:61}
+A_{s2} = \pi\cdot D_{int}\cdot L_{2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:62}
+A_{s22} = \pi\cdot D_{ext}\cdot L_{2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:63}
+\V{R2} _{cv1} = \frac {1}{ hcv_{int2}\cdot A_{s2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:64}
+\V{R2} _{cd1} = \frac {\ln{ \left( D_{ext}/D_{int} \right) }}{ 2\cdot \pi\cdot k_{steel}\cdot L_{2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:65}
+\V{R2} _{cv2} = \frac {1}{ h_{o1}\cdot A_{s22} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:66}
+\V{R2} _{total} = \V{R2} _{cv1} + \V{R2} _{cd1} + \V{R2} _{cv2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:67}
+\dot {Q}_{2} = \frac {T_{sat}-T_{amb}}{ R2_{total} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:68}
+\dot {Q}_{2} =  \frac {T_{sat}-\V{Ts} _{int2}}{ R2_{cv1} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:69}
+\dot {Q}_{2} = \frac {\V{Ts} _{ext2}-T_{amb}}{ R2_{cv2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:70}
+q_{2} = \dot {Q}_{2}/L_{2} 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 7. Comparar las TRES secciones mediante tabla que incluya: longitud, factor de forma, resistencia total, temperaturas superficiales, perdidas totales y especificas.}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 8. Calcular las perdidas totales del sistema: Qtotal = Q1 + Q3 + Q2 y el porcentaje de cada\newline
+seccion.}
+\begin{equation}
+\label{EES Eqn:71}
+\dot {Q}_{total} = \dot {Q}_{1} + \dot {Q}_{3;total} + \dot {Q}_{2} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:72}
+\V{perc1}  = \frac {100\cdot \dot {Q}_{1}}{ \dot {Q}_{total} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:73}
+\V{perc3}  = \frac {100\cdot \dot {Q}_{3;total}}{ \dot {Q}_{total} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:74}
+\V{perc2}  = \frac {100\cdot \dot {Q}_{2}}{ \dot {Q}_{total	} } 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 9. Verificar la validez de los factores de forma: (a) z $>$ 1.5D para horizontal enterrada, y (b) L $>$ 10D para vertical.}
+\begin{equation}
+\label{EES Eqn:75}
+\V{CumpleHorizontal}  = \F{BOOL}{ \left( \V{z1} ;\ D_{ext} \right) } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:76}
+\V{CumpleVertical}  = \F{BOOL2}{ \left( L_{3};\ D_{ext} \right) } 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 10. Analizar parametricamente el efecto de la profundidad (z) sobre las perdidas en el tramo horizontal.}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Solved in Table 1}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 11. Analizar parametricamente el efecto de la longitud del tramo vertical (L3) sobre las perdidas.}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Solved in Table 2}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 12. Evaluar el efecto de la velocidad del viento sobre las perdidas en el tramo expuesto usando:}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm ho = 8.3 + 3.8 � Vviento [W/m���C].}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Solved in Table 3}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 13. Disenar un sistema de aislamiento con lana de roca para el tramo expuesto, determinando el espesor optimo.}
+\begin{equation}
+\label{EES Eqn:77}
+\V{R2} _{ais} = \frac {\ln{ \left( D_{ais}/D_{ext} \right) }}{ 2\cdot \pi\cdot k_{ais}\cdot L_{2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:78}
+\V{R2} _{total;2} = \V{R2} _{cv1} + \V{R2} _{cd1} + \V{R2} _{cv2} + \V{R2} _{ais} 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:79}
+\dot {Q}_{2;2} = \frac {T_{sat}-T_{amb}}{ R2_{total;2} } 
+\end{equation}
+\begin{equation}
+\label{EES Eqn:80}
+\dot {Q}_{total;2} = \dot {Q}_{1} + \dot {Q}_{3;total} + \dot {Q}_{2;2} 
+\end{equation}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm As� las perdidas disminuyen desde 12685W a 1751W, consiguiendo la mejor inversi�n costo-beneficio}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 14. Diagnosticar la anomalia reportada: si la temperatura de la superficie del suelo alcanza 45�C cuando deberia estar mucho menor, identificar posibles causas.}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm El hecho de que la superficie del suelo alcance los 45�C en lugar de mantenerse cerca de los 18�C es una se�al clara de que la resistencia t�rmica del suelo ha disminuido dr�sticamente en esa zona, permitiendo que el calor escape mucho m�s f�cilmente.Las causas m�s probables de esta anomal�a, de menor a mayor gravedad, son:Aumento de la Conductividad T�rmica del Suelo (\$k$_{\}${suelo\}\$): El valor de \$k$_{\}${suelo\}\$ (1.2 W/m�K) corresponde a un suelo con una humedad espec�fica. Si esa porci�n del terreno se satura con agua (debido a lluvias intensas, una tuber�a de agua rota o mal drenaje), su conductividad t�rmica puede duplicarse o triplicarse. Un k m�s alto reduce directamente la resistencia t�rmica del suelo (\$R = 1/Sk\$), provocando una mayor fuga de calor.Menor Profundidad de Enterramiento (\$z\$): Es posible que en esa zona an�mala, la tuber�a est� enterrada a una profundidad menor a los 0.8 m especificados. Como se observa en la f�rmula del factor de forma (\$S =  \textbackslash frac\{2 \textbackslash $\pi$ L\}\{ \textbackslash ln(4z/D)\}\$), si la profundidad z disminuye, la resistencia t�rmica del suelo tambi�n disminuye, permitiendo que m�s calor llegue a la superficie.Fuga de Vapor (La Causa m�s Grave): Una peque�a fisura o una junta defectuosa en la tuber�a enterrada liberar�a vapor directamente al suelo. Este es el peor escenario, ya que no solo se transfiere calor por conducci�n, sino que se inyecta una enorme cantidad de energ�a (calor latente de condensaci�n) en el terreno. Esto calentar�a la superficie de manera muy r�pida y significativa, representando un riesgo de seguridad y una p�rdida econ�mica masiva.}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm 15. Proponer cual de las tres secciones deber�ia priorizarse para implementar mejoras termicas.}
+
+\vspace{0.10in}
+\noindent
+{\color{blue} \rm Priorizaci�n de Mejoras T�rmicasPara decidir qu� secci�n priorizar, el criterio m�s efectivo es identificar cu�l tiene la mayor p�rdida de calor espec�fica (q en W/m), ya que esto nos indica cu�l es la secci�n menos eficiente por metro de tuber�a.Observando tus resultados:Secci�n 1 (Horizontal Enterrada): \$q$_{1}$ = 261  \textbackslash , W/m\$Secci�n 2 (Horizontal Expuesta): \$q$_{2}$ = 1057  \textbackslash , W/m\$Secci�n 3 (Vertical Enterrada): \$q$_{3}$ = 738.7  \textbackslash , W/m\$La secci�n que se debe priorizar es, sin duda, la Secci�n 2 (Horizontal Expuesta).Justificaci�n:Mayor Ineficiencia: La Secci�n 2 tiene la p�rdida de calor por metro (q$_{2}$) m�s alta de todas, siendo casi cuatro veces mayor que la de la tuber�a horizontal enterrada. Esto la convierte en el punto t�rmicamente m�s d�bil del sistema.Mayor P�rdida Absoluta: A pesar de ser la segunda m�s larga, tambi�n es la que tiene la mayor p�rdida de calor total (Q?2 = 12685 W), contribuyendo con casi el 49\% del desperdicio energ�tico total del sistema.Facilidad de Implementaci�n: Es mucho m�s pr�ctico, r�pido y econ�mico aplicar una capa de aislamiento a una tuber�a expuesta que excavar 45 metros de tuber�a enterrada para mejorarla.Como tus propios c�lculos demuestran, al a�adir solo 11 mm de lana de roca a esta secci�n, la p�rdida de calor se desploma de 12,685 W a 1,751 W, probando que es aqu� donde la inversi�n en mejoras tiene el impacto m�s significativo.}
+
+\subsection*{Solution}
+\subsubsection*{Variables in Main program}
+\vspace{-0.18 in}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{lll}
+${A_{s1} =14,46 \rm\ {\color{blue} \left[m^{2}\right]}}$ & 
+${A_{s2} =3,857 \rm\ {\color{blue} \left[m^{2}\right]}}$ & 
+${A_{s22} =4,309 \rm\ {\color{blue} \left[m^{2}\right]}}$ \\
+${A_{s3} =0,2571 \rm\ {\color{blue} \left[m^{2}\right]}}$ & 
+${A_{s3;2} =0,4309 \rm\ {\color{blue} \left[m^{2}\right]}}$ & 
+${\V{CumpleHorizontal}  =1 \rm}$ \\
+${\V{CumpleVertical}  =1 \rm}$ & 
+${D_{ais} =0,1363 \rm\ {\color{blue} \left[m\right]} \hspace{0.05in}\textcolor{brown}{\{136,3\left[mm\right]\}}$ & 
+${D_{ext} =0,1143 \rm\ {\color{blue} \left[m\right]}}$ \\
+${D_{int} =0,1023 \rm\ {\color{blue} \left[m\right]}}$ & 
+${\V{hcv} _{int1} =8500 \rm\ {\color{blue} \left[W/m^{2} \! \cdot \!K\right]}}$ & 
+${\V{hcv} _{int2} =8500 \rm\ {\color{blue} \left[W/m^{2} \! \cdot \!K\right]}}$ \\
+${\V{hcv} _{int3} =8500 \rm\ {\color{blue} \left[W/m^{2} \! \cdot \!K\right]}}$ & 
+${h_{o1} =25 \rm\ {\color{blue} \left[W/m^{2} \! \cdot \!K\right]}}$ & 
+${k_{ais} =0,04 \rm\ {\color{blue} \left[W/m \! \cdot \!K\right]}}$ \\
+${k_{steel} =45 \rm\ {\color{blue} \left[W/m \! \cdot \!K\right]}}$ & 
+${k_{suelo} =1,2 \rm\ {\color{blue} \left[W/m \! \cdot \!K\right]}}$ & 
+${L_{1} =45 \rm\ {\color{blue} \left[m\right]}}$ \\
+${L_{2} =12 \rm\ {\color{blue} \left[m\right]}}$ & 
+${L_{3} =1,2 \rm\ {\color{blue} \left[m\right]}}$ & 
+${L_{3;total} =2 \rm\ {\color{blue} \left[m\right]}}$ \\
+${P =300 \rm\ {\color{blue} \left[kPa\right]}}$ & 
+${\V{perc1}  =45,34 \rm}$ & 
+${\V{perc2}  =48,96 \rm}$ \\
+${\V{perc3}  =5,702 \rm}$ & 
+${q_{1} =261 \rm\ {\color{blue} \left[W/m\right]}}$ & 
+${q_{2} =1057 \rm\ {\color{blue} \left[W/m\right]}}$ \\
+${q_{3} =738,7 \rm\ {\color{blue} \left[W/m\right]}}$ & 
+${\dot{Q}_{1} =11746 \rm\ {\color{blue} \left[W\right]}}$ & 
+${\dot{Q}_{2} =12685 \rm\ {\color{blue} \left[W\right]}}$ \\
+${\dot{Q}_{2;2} =1751 \rm\ {\color{blue} \left[W\right]}}$ & 
+${\dot{Q}_{3;1} =1269 \rm\ {\color{blue} \left[W\right]}}$ & 
+${\dot{Q}_{3;2} =208,8 \rm\ {\color{blue} \left[W\right]}}$ \\
+${\dot{Q}_{3;total} =1477 \rm\ {\color{blue} \left[W\right]}}$ & 
+${\dot{Q}_{total} =25909 \rm\ {\color{blue} \left[W\right]}}$ & 
+${\dot{Q}_{total;2} =14975 \rm\ {\color{blue} \left[W\right]}}$ \\
+${\V{R1} _{cd1} =0,000008718 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R1} _{cd2} =0,009821 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R1} _{cv1} =0,000008135 \rm\ {\color{blue} \left[K/W\right]}}$ \\
+${\V{R1} _{total} =0,009838 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R2} _{ais} =0,05837 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R2} _{cd1} =0,00003269 \rm\ {\color{blue} \left[K/W\right]}}$ \\
+${\V{R2} _{cv1} =0,00003051 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R2} _{cv2} =0,009283 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R2} _{total} =0,009346 \rm\ {\color{blue} \left[K/W\right]}}$ \\
+${\V{R2} _{total;2} =0,06771 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R3} _{cd1} =0,0003269 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R3} _{cd1;2} =0,0004904 \rm\ {\color{blue} \left[K/W\right]}}$ \\
+${\V{R3} _{cd2;2} =0,5524 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R3} _{cv1} =0,0003051 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R3} _{cv1;2} =0,0004576 \rm\ {\color{blue} \left[K/W\right]}}$ \\
+${\V{R3} _{cv2} =0,09283 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R3} _{total;1} =0,09346 \rm\ {\color{blue} \left[K/W\right]}}$ & 
+${\V{R3} _{total;2} =0,5534 \rm\ {\color{blue} \left[K/W\right]}}$ \\
+${r_{ais} =0,06815 \rm\ {\color{blue} \left[m\right]} \hspace{0.05in}\textcolor{brown}{\{68,15\left[mm\right]\}}$ & 
+${S_{1} =84,85 \rm\ {\color{blue} \left[m\right]}}$ & 
+${S_{3} =1,509 \rm\ {\color{blue} \left[m\right]}}$ \\
+${t =0,006 \rm\ {\color{blue} \left[m\right]}}$ & 
+${\V{Ts} _{ext1} =406,507167 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,4\left[C\right]\}}$ & 
+${\V{Ts} _{ext2} =405,903478 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{132,8\left[C\right]\}}$ \\
+${\V{Ts} _{ext3;1} =405,903478 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{132,8\left[C\right]\}}$ & 
+${\V{Ts} _{ext3;2} =406,507167 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,4\left[C\right]\}}$ & 
+${\V{Ts} _{int1} =406,609566 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,5\left[C\right]\}}$ \\
+${\V{Ts} _{int2} =406,318160 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,2\left[C\right]\}}$ & 
+${\V{Ts} _{int3;1} =406,318160 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,2\left[C\right]\}}$ & 
+${\V{Ts} _{int3;2} =406,609566 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,5\left[C\right]\}}$ \\
+${T_{1} =406,7 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,6\left[C\right]\}}$ & 
+${T_{2} =291,2 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{18\left[C\right]\}}$ & 
+${t_{ais} =0,011 \rm\ {\color{blue} \left[m\right]} \hspace{0.05in}\textcolor{brown}{\{11\left[mm\right]\}}$ \\
+${T_{amb} =288,2 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{15\left[C\right]\}}$ & 
+${T_{sat} =406,7 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,6\left[C\right]\}}$ & 
+${T_{suelo} =291,2 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{18\left[C\right]\}}$ \\
+${\V{z1}  =0,8 \rm\ {\color{blue} \left[m\right]}}$ & 
+${\V{z3}  =0,8 \rm\ {\color{blue} \left[m\right]}}$\end{longtable}
+\subsubsection*{Key Variables}
+\vspace{-0.18 in}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{ll}
+${\dot{Q}_{1} =11746 \rm\ {\color{blue} \left[W\right]}}$ & 
+\it \textcolor{brown}{} \\
+${q_{1} =261 \rm\ {\color{blue} \left[W/m\right]}}$ & 
+\it \textcolor{brown}{} \\
+${\dot{Q}_{3;total} =1477 \rm\ {\color{blue} \left[W\right]}}$ & 
+\it \textcolor{brown}{} \\
+${q_{3} =738,7 \rm\ {\color{blue} \left[W/m\right]}}$ & 
+\it \textcolor{brown}{} \\
+${\dot{Q}_{2} =12685 \rm\ {\color{blue} \left[W\right]}}$ & 
+\it \textcolor{brown}{} \\
+${q_{2} =1057 \rm\ {\color{blue} \left[W/m\right]}}$ & 
+\it \textcolor{brown}{} \\
+${\V{Ts} _{int1} =406,609566 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,5\left[C\right]\}}$ & 
+\it \textcolor{brown}{} \\
+${\V{Ts} _{ext1} =406,507167 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,4\left[C\right]\}}$ & 
+\it \textcolor{brown}{} \\
+${\V{Ts} _{int3;2} =406,609566 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,5\left[C\right]\}}$ & 
+\it \textcolor{brown}{T$_{sup$_{int}$ tramo vertical enterrado} \\
+${\V{Ts} _{ext3;2} =406,507167 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,4\left[C\right]\}}$ & 
+\it \textcolor{brown}{T$_{sup$_{ext}$ tramo vertical enterrado} \\
+${\V{Ts} _{int3;1} =406,318160 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,2\left[C\right]\}}$ & 
+\it \textcolor{brown}{T$_{sup$_{int}$ tramo vertical expuesto} \\
+${\V{Ts} _{ext3;1} =405,903478 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{132,8\left[C\right]\}}$ & 
+\it \textcolor{brown}{T$_{sup$_{ext}$ tramo vertical expuesto} \\
+${\V{Ts} _{int2} =406,318160 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{133,2\left[C\right]\}}$ & 
+\it \textcolor{brown}{} \\
+${\V{Ts} _{ext2} =405,903478 \rm\ {\color{blue} \left[K\right]} \hspace{0.05in}\textcolor{brown}{\{132,8\left[C\right]\}}$ & 
+\it \textcolor{brown}{} \\
+${\V{perc1}  =45,34 \rm}$ & 
+\it \textcolor{brown}{} \\
+${\V{perc3}  =5,702 \rm}$ & 
+\it \textcolor{brown}{} \\
+${\V{perc2}  =48,96 \rm}$ & 
+\it \textcolor{brown}{} \\
+\end{longtable}
+\subsection*{Parametric Table:\;Table\;1}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{c|cc}
+Run & $\V{z1}  $ & $\dot {Q}_{1} $ \\
+ & $\rm {\color{blue} \left[m\right] }$ & $\rm {\color{blue} \left[W\right] }$ \\
+\cline{1-3}
+1 & {\color{black} 0,00001} & {\color{blue} \it -4930 \rm} \\
+2 & {\color{black} 0,04211} & {\color{blue} \it 99615 \rm} \\
+3 & {\color{black} 0,08422} & {\color{blue} \it 36082 \rm} \\
+4 & {\color{black} 0,1263} & {\color{blue} \it 26277 \rm} \\
+5 & {\color{black} 0,1684} & {\color{blue} \it 22030 \rm} \\
+6 & {\color{black} 0,2105} & {\color{blue} \it 19576 \rm} \\
+7 & {\color{black} 0,2526} & {\color{blue} \it 17942 \rm} \\
+8 & {\color{black} 0,2947} & {\color{blue} \it 16760 \rm} \\
+9 & {\color{black} 0,3368} & {\color{blue} \it 15855 \rm} \\
+10 & {\color{black} 0,379} & {\color{blue} \it 15134 \rm} \\
+11 & {\color{black} 0,4211} & {\color{blue} \it 14543 \rm} \\
+12 & {\color{black} 0,4632} & {\color{blue} \it 14046 \rm} \\
+13 & {\color{black} 0,5053} & {\color{blue} \it 13622 \rm} \\
+14 & {\color{black} 0,5474} & {\color{blue} \it 13253 \rm} \\
+15 & {\color{black} 0,5895} & {\color{blue} \it 12929 \rm} \\
+16 & {\color{black} 0,6316} & {\color{blue} \it 12642 \rm} \\
+17 & {\color{black} 0,6737} & {\color{blue} \it 12384 \rm} \\
+18 & {\color{black} 0,7158} & {\color{blue} \it 12151 \rm} \\
+19 & {\color{black} 0,7579} & {\color{blue} \it 11940 \rm} \\
+20 & {\color{black} 0,8} & {\color{blue} \it 11746 \rm}
+\end{longtable}
+\subsection*{Parametric Table:\;Table\;2}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{c|cccc}
+Run & $\V{z3}  $ & $L_{3} $ & $L_{3;total} $ & $\dot {Q}_{3;total} $ \\
+ & $\rm {\color{blue} \left[m\right] }$ & $\rm {\color{blue} \left[m\right] }$ & $\rm {\color{blue} \left[m\right] }$ & $\rm {\color{blue} \left[W\right] }$ \\
+\cline{1-5}
+1 & {\color{black} 0,001} & {\color{black} 0,0001} & {\color{black} 0,0001} & {\color{blue} \it -0,1546 \rm} \\
+2 & {\color{black} 0,04305} & {\color{black} 0,06325} & {\color{black} 0,1054} & {\color{blue} \it 157,1 \rm} \\
+3 & {\color{black} 0,08511} & {\color{black} 0,1264} & {\color{black} 0,2106} & {\color{blue} \it 201,2 \rm} \\
+4 & {\color{black} 0,1272} & {\color{black} 0,1896} & {\color{black} 0,3159} & {\color{blue} \it 274,3 \rm} \\
+5 & {\color{black} 0,1692} & {\color{black} 0,2527} & {\color{black} 0,4211} & {\color{blue} \it 349,8 \rm} \\
+6 & {\color{black} 0,2113} & {\color{black} 0,3159} & {\color{black} 0,5264} & {\color{blue} \it 425,6 \rm} \\
+7 & {\color{black} 0,2533} & {\color{black} 0,379} & {\color{black} 0,6316} & {\color{blue} \it 501,5 \rm} \\
+8 & {\color{black} 0,2954} & {\color{black} 0,4422} & {\color{black} 0,7369} & {\color{blue} \it 577,3 \rm} \\
+9 & {\color{black} 0,3374} & {\color{black} 0,5053} & {\color{black} 0,8422} & {\color{blue} \it 653 \rm} \\
+10 & {\color{black} 0,3795} & {\color{black} 0,5685} & {\color{black} 0,9474} & {\color{blue} \it 728,5 \rm} \\
+11 & {\color{black} 0,4215} & {\color{black} 0,6316} & {\color{black} 1,053} & {\color{blue} \it 803,9 \rm} \\
+12 & {\color{black} 0,4636} & {\color{black} 0,6948} & {\color{black} 1,158} & {\color{blue} \it 879,1 \rm} \\
+13 & {\color{black} 0,5056} & {\color{black} 0,7579} & {\color{black} 1,263} & {\color{blue} \it 954,2 \rm} \\
+14 & {\color{black} 0,5477} & {\color{black} 0,8211} & {\color{black} 1,368} & {\color{blue} \it 1029 \rm} \\
+15 & {\color{black} 0,5897} & {\color{black} 0,8842} & {\color{black} 1,474} & {\color{blue} \it 1104 \rm} \\
+16 & {\color{black} 0,6318} & {\color{black} 0,9474} & {\color{black} 1,579} & {\color{blue} \it 1179 \rm} \\
+17 & {\color{black} 0,6738} & {\color{black} 1,011} & {\color{black} 1,684} & {\color{blue} \it 1254 \rm} \\
+18 & {\color{black} 0,7159} & {\color{black} 1,074} & {\color{black} 1,789} & {\color{blue} \it 1328 \rm} \\
+19 & {\color{black} 0,7579} & {\color{black} 1,137} & {\color{black} 1,895} & {\color{blue} \it 1403 \rm} \\
+20 & {\color{black} 0,8} & {\color{black} 1,2} & {\color{black} 2} & {\color{blue} \it 1477 \rm}
+\end{longtable}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{c|c}
+Run & $\dot {Q}_{total} $ \\
+ & $\rm {\color{blue} \left[W\right] }$ \\
+\cline{1-2}
+1 & {\color{blue} \it 24431 \rm} \\
+2 & {\color{blue} \it 24588 \rm} \\
+3 & {\color{blue} \it 24633 \rm} \\
+4 & {\color{blue} \it 24706 \rm} \\
+5 & {\color{blue} \it 24781 \rm} \\
+6 & {\color{blue} \it 24857 \rm} \\
+7 & {\color{blue} \it 24933 \rm} \\
+8 & {\color{blue} \it 25009 \rm} \\
+9 & {\color{blue} \it 25084 \rm} \\
+10 & {\color{blue} \it 25160 \rm} \\
+11 & {\color{blue} \it 25235 \rm} \\
+12 & {\color{blue} \it 25310 \rm} \\
+13 & {\color{blue} \it 25386 \rm} \\
+14 & {\color{blue} \it 25461 \rm} \\
+15 & {\color{blue} \it 25535 \rm} \\
+16 & {\color{blue} \it 25610 \rm} \\
+17 & {\color{blue} \it 25685 \rm} \\
+18 & {\color{blue} \it 25760 \rm} \\
+19 & {\color{blue} \it 25834 \rm} \\
+20 & {\color{blue} \it 25909 \rm}
+\end{longtable}
+\subsection*{Parametric Table:\;Table\;3}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{c|cccc}
+Run & $V_{wind} $ & $h_{o1} $ & $\dot {Q}_{2} $ & $\dot {Q}_{total} $ \\
+ & $\rm {\color{blue} \left[m/s\right] }$ & $\rm {\color{blue} \left[W/m^2*K\right] }$ & $\rm {\color{blue} \left[W\right] }$ & $\rm {\color{blue} \left[W\right] }$ \\
+\cline{1-5}
+1 & {\color{black} 0} & {\color{blue} \it 8,3 \rm} & {\color{blue} \it 4231 \rm} & {\color{blue} \it 16609 \rm} \\
+2 & {\color{black} 0,2105} & {\color{blue} \it 9,1 \rm} & {\color{blue} \it 4637 \rm} & {\color{blue} \it 17056 \rm} \\
+3 & {\color{black} 0,4211} & {\color{blue} \it 9,9 \rm} & {\color{blue} \it 5044 \rm} & {\color{blue} \it 17503 \rm} \\
+4 & {\color{black} 0,6316} & {\color{blue} \it 10,7 \rm} & {\color{blue} \it 5450 \rm} & {\color{blue} \it 17950 \rm} \\
+5 & {\color{black} 0,8421} & {\color{blue} \it 11,5 \rm} & {\color{blue} \it 5856 \rm} & {\color{blue} \it 18397 \rm} \\
+6 & {\color{black} 1,053} & {\color{blue} \it 12,3 \rm} & {\color{blue} \it 6263 \rm} & {\color{blue} \it 18844 \rm} \\
+7 & {\color{black} 1,263} & {\color{blue} \it 13,1 \rm} & {\color{blue} \it 6668 \rm} & {\color{blue} \it 19290 \rm} \\
+8 & {\color{black} 1,474} & {\color{blue} \it 13,9 \rm} & {\color{blue} \it 7074 \rm} & {\color{blue} \it 19737 \rm} \\
+9 & {\color{black} 1,684} & {\color{blue} \it 14,7 \rm} & {\color{blue} \it 7480 \rm} & {\color{blue} \it 20183 \rm} \\
+10 & {\color{black} 1,895} & {\color{blue} \it 15,5 \rm} & {\color{blue} \it 7885 \rm} & {\color{blue} \it 20629 \rm} \\
+11 & {\color{black} 2,105} & {\color{blue} \it 16,3 \rm} & {\color{blue} \it 8290 \rm} & {\color{blue} \it 21074 \rm} \\
+12 & {\color{black} 2,316} & {\color{blue} \it 17,1 \rm} & {\color{blue} \it 8695 \rm} & {\color{blue} \it 21520 \rm} \\
+13 & {\color{black} 2,526} & {\color{blue} \it 17,9 \rm} & {\color{blue} \it 9100 \rm} & {\color{blue} \it 21965 \rm} \\
+14 & {\color{black} 2,737} & {\color{blue} \it 18,7 \rm} & {\color{blue} \it 9505 \rm} & {\color{blue} \it 22410 \rm} \\
+15 & {\color{black} 2,947} & {\color{blue} \it 19,5 \rm} & {\color{blue} \it 9909 \rm} & {\color{blue} \it 22855 \rm} \\
+16 & {\color{black} 3,158} & {\color{blue} \it 20,3 \rm} & {\color{blue} \it 10313 \rm} & {\color{blue} \it 23300 \rm} \\
+17 & {\color{black} 3,368} & {\color{blue} \it 21,1 \rm} & {\color{blue} \it 10717 \rm} & {\color{blue} \it 23744 \rm} \\
+18 & {\color{black} 3,579} & {\color{blue} \it 21,9 \rm} & {\color{blue} \it 11121 \rm} & {\color{blue} \it 24189 \rm} \\
+19 & {\color{black} 3,789} & {\color{blue} \it 22,7 \rm} & {\color{blue} \it 11525 \rm} & {\color{blue} \it 24633 \rm} \\
+20 & {\color{black} 4} & {\color{blue} \it 23,5 \rm} & {\color{blue} \it 11929 \rm} & {\color{blue} \it 25077 \rm}
+\end{longtable}
+\subsection*{Parametric Table:\;Table\;4}
+\setlength\LTleft{0pt}
+\setlength\LTright{0pt}
+\begin{longtable}{c|ccc}
+Run & $t_{ais} $ & $\dot {Q}_{2;2} $ & $\dot {Q}_{total;2} $ \\
+ & $\rm {\color{blue} \left[m\right] }$ & $\rm {\color{blue} \left[W\right] }$ & $\rm {\color{blue} \left[W\right] }$ \\
+\cline{1-4}
+1 & {\color{black} 0} & {\color{blue} \it 12685 \rm} & {\color{blue} \it 24841 \rm} \\
+2 & {\color{black} 0,001} & {\color{blue} \it 7853 \rm} & {\color{blue} \it 20008 \rm} \\
+3 & {\color{black} 0,002} & {\color{blue} \it 5713 \rm} & {\color{blue} \it 17869 \rm} \\
+4 & {\color{black} 0,003} & {\color{blue} \it 4506 \rm} & {\color{blue} \it 16662 \rm} \\
+5 & {\color{black} 0,004} & {\color{blue} \it 3731 \rm} & {\color{blue} \it 15887 \rm} \\
+6 & {\color{black} 0,005} & {\color{blue} \it 3191 \rm} & {\color{blue} \it 15347 \rm} \\
+7 & {\color{black} 0,006} & {\color{blue} \it 2793 \rm} & {\color{blue} \it 14949 \rm} \\
+8 & {\color{black} 0,007} & {\color{blue} \it 2488 \rm} & {\color{blue} \it 14644 \rm} \\
+9 & {\color{black} 0,008} & {\color{blue} \it 2246 \rm} & {\color{blue} \it 14402 \rm} \\
+10 & {\color{black} 0,009} & {\color{blue} \it 2050 \rm} & {\color{blue} \it 14206 \rm} \\
+11 & {\color{black} 0,01} & {\color{blue} \it 1887 \rm} & {\color{blue} \it 14043 \rm} \\
+12 & {\color{black} 0,011} & {\color{blue} \it 1751 \rm} & {\color{blue} \it 13907 \rm} \\
+13 & {\color{black} 0,012} & {\color{blue} \it 1634 \rm} & {\color{blue} \it 13790 \rm} \\
+14 & {\color{black} 0,013} & {\color{blue} \it 1534 \rm} & {\color{blue} \it 13690 \rm} \\
+15 & {\color{black} 0,014} & {\color{blue} \it 1446 \rm} & {\color{blue} \it 13602 \rm} \\
+16 & {\color{black} 0,015} & {\color{blue} \it 1369 \rm} & {\color{blue} \it 13525 \rm} \\
+17 & {\color{black} 0,016} & {\color{blue} \it 1300 \rm} & {\color{blue} \it 13456 \rm} \\
+18 & {\color{black} 0,017} & {\color{blue} \it 1239 \rm} & {\color{blue} \it 13395 \rm} \\
+19 & {\color{black} 0,018} & {\color{blue} \it 1184 \rm} & {\color{blue} \it 13340 \rm} \\
+20 & {\color{black} 0,019} & {\color{blue} \it 1134 \rm} & {\color{blue} \it 13290 \rm} \\
+21 & {\color{black} 0,02} & {\color{blue} \it 1089 \rm} & {\color{blue} \it 13245 \rm} \\
+22 & {\color{black} 0,021} & {\color{blue} \it 1048 \rm} & {\color{blue} \it 13204 \rm} \\
+23 & {\color{black} 0,022} & {\color{blue} \it 1010 \rm} & {\color{blue} \it 13166 \rm} \\
+24 & {\color{black} 0,023} & {\color{blue} \it 975,8 \rm} & {\color{blue} \it 13132 \rm} \\
+25 & {\color{black} 0,024} & {\color{blue} \it 943,9 \rm} & {\color{blue} \it 13100 \rm} \\
+26 & {\color{black} 0,025} & {\color{blue} \it 914,3 \rm} & {\color{blue} \it 13070 \rm} \\
+27 & {\color{black} 0,026} & {\color{blue} \it 886,9 \rm} & {\color{blue} \it 13043 \rm} \\
+28 & {\color{black} 0,027} & {\color{blue} \it 861,4 \rm} & {\color{blue} \it 13017 \rm} \\
+29 & {\color{black} 0,028} & {\color{blue} \it 837,5 \rm} & {\color{blue} \it 12993 \rm} \\
+30 & {\color{black} 0,029} & {\color{blue} \it 815,2 \rm} & {\color{blue} \it 12971 \rm} \\
+31 & {\color{black} 0,03} & {\color{blue} \it 794,3 \rm} & {\color{blue} \it 12950 \rm} \\
+32 & {\color{black} 0,031} & {\color{blue} \it 774,7 \rm} & {\color{blue} \it 12931 \rm} \\
+33 & {\color{black} 0,032} & {\color{blue} \it 756,2 \rm} & {\color{blue} \it 12912 \rm} \\
+34 & {\color{black} 0,033} & {\color{blue} \it 738,8 \rm} & {\color{blue} \it 12895 \rm} \\
+35 & {\color{black} 0,034} & {\color{blue} \it 722,3 \rm} & {\color{blue} \it 12878 \rm} \\
+36 & {\color{black} 0,035} & {\color{blue} \it 706,7 \rm} & {\color{blue} \it 12863 \rm} \\
+37 & {\color{black} 0,036} & {\color{blue} \it 692 \rm} & {\color{blue} \it 12848 \rm} \\
+38 & {\color{black} 0,037} & {\color{blue} \it 678 \rm} & {\color{blue} \it 12834 \rm} \\
+39 & {\color{black} 0,038} & {\color{blue} \it 664,6 \rm} & {\color{blue} \it 12821 \rm} \\
+40 & {\color{black} 0,039} & {\color{blue} \it 652 \rm} & {\color{blue} \it 12808 \rm} \\
+41 & {\color{black} 0,04} & {\color{blue} \it 639,9 \rm} & {\color{blue} \it 12796 \rm} \\
+42 & {\color{black} 0,041} & {\color{blue} \it 628,4 \rm} & {\color{blue} \it 12784 \rm} \\
+43 & {\color{black} 0,042} & {\color{blue} \it 617,4 \rm} & {\color{blue} \it 12773 \rm} \\
+44 & {\color{black} 0,043} & {\color{blue} \it 606,9 \rm} & {\color{blue} \it 12763 \rm} \\
+45 & {\color{black} 0,044} & {\color{blue} \it 596,8 \rm} & {\color{blue} \it 12753 \rm} \\
+46 & {\color{black} 0,045} & {\color{blue} \it 587,2 \rm} & {\color{blue} \it 12743 \rm} \\
+47 & {\color{black} 0,046} & {\color{blue} \it 577,9 \rm} & {\color{blue} \it 12734 \rm} \\
+48 & {\color{black} 0,047} & {\color{blue} \it 569 \rm} & {\color{blue} \it 12725 \rm} \\
+49 & {\color{black} 0,048} & {\color{blue} \it 560,5 \rm} & {\color{blue} \it 12716 \rm} \\
+50 & {\color{black} 0,049} & {\color{blue} \it 552,3 \rm} & {\color{blue} \it 12708 \rm} \\
+51 & {\color{black} 0,05} & {\color{blue} \it 544,4 \rm} & {\color{blue} \it 12700 \rm} \\
+52 & {\color{black} 0,051} & {\color{blue} \it 536,8 \rm} & {\color{blue} \it 12693 \rm} \\
+53 & {\color{black} 0,052} & {\color{blue} \it 529,5 \rm} & {\color{blue} \it 12685 \rm} \\
+54 & {\color{black} 0,053} & {\color{blue} \it 522,5 \rm} & {\color{blue} \it 12678 \rm} \\
+55 & {\color{black} 0,054} & {\color{blue} \it 515,7 \rm} & {\color{blue} \it 12672 \rm} \\
+56 & {\color{black} 0,055} & {\color{blue} \it 509,1 \rm} & {\color{blue} \it 12665 \rm} \\
+57 & {\color{black} 0,056} & {\color{blue} \it 502,7 \rm} & {\color{blue} \it 12659 \rm} \\
+58 & {\color{black} 0,057} & {\color{blue} \it 496,6 \rm} & {\color{blue} \it 12653 \rm} \\
+59 & {\color{black} 0,058} & {\color{blue} \it 490,6 \rm} & {\color{blue} \it 12647 \rm} \\
+60 & {\color{black} 0,059} & {\color{blue} \it 484,9 \rm} & {\color{blue} \it 12641 \rm} \\
+61 & {\color{black} 0,06} & {\color{blue} \it 479,3 \rm} & {\color{blue} \it 12635 \rm} \\
+62 & {\color{black} 0,061} & {\color{blue} \it 473,9 \rm} & {\color{blue} \it 12630 \rm} \\
+63 & {\color{black} 0,062} & {\color{blue} \it 468,7 \rm} & {\color{blue} \it 12625 \rm} \\
+64 & {\color{black} 0,063} & {\color{blue} \it 463,6 \rm} & {\color{blue} \it 12620 \rm} \\
+65 & {\color{black} 0,064} & {\color{blue} \it 458,7 \rm} & {\color{blue} \it 12615 \rm} \\
+66 & {\color{black} 0,065} & {\color{blue} \it 453,9 \rm} & {\color{blue} \it 12610 \rm} \\
+67 & {\color{black} 0,066} & {\color{blue} \it 449,2 \rm} & {\color{blue} \it 12605 \rm} \\
+68 & {\color{black} 0,067} & {\color{blue} \it 444,7 \rm} & {\color{blue} \it 12601 \rm} \\
+69 & {\color{black} 0,068} & {\color{blue} \it 440,3 \rm} & {\color{blue} \it 12596 \rm} \\
+70 & {\color{black} 0,069} & {\color{blue} \it 436,1 \rm} & {\color{blue} \it 12592 \rm} \\
+71 & {\color{black} 0,07} & {\color{blue} \it 431,9 \rm} & {\color{blue} \it 12588 \rm} \\
+72 & {\color{black} 0,071} & {\color{blue} \it 427,8 \rm} & {\color{blue} \it 12584 \rm} \\
+73 & {\color{black} 0,072} & {\color{blue} \it 423,9 \rm} & {\color{blue} \it 12580 \rm} \\
+74 & {\color{black} 0,073} & {\color{blue} \it 420,1 \rm} & {\color{blue} \it 12576 \rm} \\
+75 & {\color{black} 0,074} & {\color{blue} \it 416,3 \rm} & {\color{blue} \it 12572 \rm} \\
+76 & {\color{black} 0,075} & {\color{blue} \it 412,7 \rm} & {\color{blue} \it 12569 \rm} \\
+77 & {\color{black} 0,076} & {\color{blue} \it 409,1 \rm} & {\color{blue} \it 12565 \rm} \\
+78 & {\color{black} 0,077} & {\color{blue} \it 405,6 \rm} & {\color{blue} \it 12562 \rm} \\
+79 & {\color{black} 0,078} & {\color{blue} \it 402,2 \rm} & {\color{blue} \it 12558 \rm} \\
+80 & {\color{black} 0,079} & {\color{blue} \it 398,9 \rm} & {\color{blue} \it 12555 \rm} \\
+81 & {\color{black} 0,08} & {\color{blue} \it 395,7 \rm} & {\color{blue} \it 12552 \rm} \\
+82 & {\color{black} 0,081} & {\color{blue} \it 392,6 \rm} & {\color{blue} \it 12549 \rm} \\
+83 & {\color{black} 0,082} & {\color{blue} \it 389,5 \rm} & {\color{blue} \it 12545 \rm} \\
+84 & {\color{black} 0,083} & {\color{blue} \it 386,5 \rm} & {\color{blue} \it 12542 \rm} \\
+85 & {\color{black} 0,084} & {\color{blue} \it 383,5 \rm} & {\color{blue} \it 12539 \rm} \\
+86 & {\color{black} 0,085} & {\color{blue} \it 380,6 \rm} & {\color{blue} \it 12537 \rm} \\
+87 & {\color{black} 0,086} & {\color{blue} \it 377,8 \rm} & {\color{blue} \it 12534 \rm} \\
+88 & {\color{black} 0,087} & {\color{blue} \it 375 \rm} & {\color{blue} \it 12531 \rm} \\
+89 & {\color{black} 0,088} & {\color{blue} \it 372,3 \rm} & {\color{blue} \it 12528 \rm} \\
+90 & {\color{black} 0,089} & {\color{blue} \it 369,7 \rm} & {\color{blue} \it 12526 \rm} \\
+91 & {\color{black} 0,09} & {\color{blue} \it 367,1 \rm} & {\color{blue} \it 12523 \rm} \\
+92 & {\color{black} 0,091} & {\color{blue} \it 364,6 \rm} & {\color{blue} \it 12521 \rm} \\
+93 & {\color{black} 0,092} & {\color{blue} \it 362,1 \rm} & {\color{blue} \it 12518 \rm} \\
+94 & {\color{black} 0,093} & {\color{blue} \it 359,7 \rm} & {\color{blue} \it 12516 \rm} \\
+95 & {\color{black} 0,094} & {\color{blue} \it 357,3 \rm} & {\color{blue} \it 12513 \rm} \\
+96 & {\color{black} 0,095} & {\color{blue} \it 354,9 \rm} & {\color{blue} \it 12511 \rm} \\
+97 & {\color{black} 0,096} & {\color{blue} \it 352,6 \rm} & {\color{blue} \it 12509 \rm} \\
+98 & {\color{black} 0,097} & {\color{blue} \it 350,4 \rm} & {\color{blue} \it 12506 \rm} \\
+99 & {\color{black} 0,098} & {\color{blue} \it 348,2 \rm} & {\color{blue} \it 12504 \rm} \\
+100 & {\color{black} 0,099} & {\color{blue} \it 346 \rm} & {\color{blue} \it 12502 \rm} \\
+101 & {\color{black} 0,1} & {\color{blue} \it 343,9 \rm} & {\color{blue} \it 12500 \rm}
+\end{longtable}
+\subsection*{Plot Window 1:\;Thickness{$_{ins\;vs\;\dot}$} {Q}{$_{2}$}}
+{\centerline{\includegraphics[width=5.0in,keepaspectratio]{danilo_P1.jpg}}
+\subsection*{Plot Window 2:\;Thickness{$_{ins\;vs\;\dot}$} {Q}{$_{2\;}$} \left( zoom \right) }
+{\centerline{\includegraphics[width=5.0in,keepaspectratio]{danilo_P2.jpg}}
+\end{document}
